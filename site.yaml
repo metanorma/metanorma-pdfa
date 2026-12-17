@@ -1,0 +1,25 @@
+# Site configuration for the PDF Association documentation site.
+# Built by `metanorma-document to-site <build folder> -o _site --site site.yaml`.
+# The PDF Reference (pdf-association/spec-pdf-core) is the spine of the
+# collection; the HTML theme is the `pdfa` taste theme.
+title: PDF Association Documents
+description: PDF Association specifications, application notes, technical notes and best practice guides
+theme: pdfa
+brand:
+  name: PDF Association
+  href: index.html
+nav:
+  - label: Home
+    href: index.html
+  - label: PDF Association
+    href: https://pdfa.org
+hero:
+  eyebrow: PDF Association
+  title: PDF Association documents
+  subtitle: Specifications, application notes, technical notes and best practice guides for PDF technology.
+sponsors:
+  - name: Adobe
+  - name: Apryse
+  - name: Foxit
+documents_heading: Documents
+footer_text: PDF Association

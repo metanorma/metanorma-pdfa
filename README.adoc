@@ -30,6 +30,24 @@ The `pdfa` document class is defined in the `metanorma-taste` gem, which is
 automatically installed when you install the `metanorma` gem.
 
 
+== Documentation site
+
+The PDF Association documentation site is configured in `site.yaml`.
+It is built from a compiled document collection with the
+`metanorma-document to-site` command:
+
+[source,sh]
+----
+metanorma-document to-site <build folder> -o _site --site site.yaml
+----
+
+`site.yaml` names the `pdfa` HTML theme, the top navigation, the front-page
+hero and sponsors, and the footer. The PDF Reference
+(`pdf-association/spec-pdf-core`) is the spine the site is built around;
+the PDF Association documents are collected alongside it and linked from the
+collection build.
+
+
 == Types of documents
 
 The PDF Association publishes a variety of documents. Each type of document is
