@@ -1,0 +1,22 @@
+# Collection build manifest for the PDF Association documentation site.
+#
+# The site collects the PDF Reference (the spine) and the PDF Association
+# documents. Each source repository owns its own Metanorma site manifest, so
+# the list and order of documents stay owned there; this manifest names the
+# repositories and the order in which their documents are collected:
+#
+#   1. spec-pdf-core   - metanorma-pdfa.yml, the PDF Reference spine
+#   2. mn-samples-pdfa - metanorma.yml, the PDF Association documents
+#
+# scripts/build-site.rb reads this manifest together with the repository
+# manifests, compiles every document to presentation XML into one build
+# folder (documents/<member>/<member>.presentation.xml) and then runs
+# `metanorma-document to-site` with site.yaml.
+title: PDF Association Documents
+sources:
+  - name: spec-pdf-core
+    manifest: metanorma-pdfa.yml
+    role: spine
+  - name: mn-samples-pdfa
+    manifest: metanorma.yml
+    role: members

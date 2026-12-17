@@ -32,20 +32,52 @@ automatically installed when you install the `metanorma` gem.
 
 == Documentation site
 
-The PDF Association documentation site is configured in `site.yaml`.
-It is built from a compiled document collection with the
-`metanorma-document to-site` command:
+The PDF Association documentation site is configured in `site.yaml` and
+`site-collection.yaml`, and built by `scripts/build-site.rb`:
+
+[source,sh]
+----
+bundle install
+bundle exec ruby scripts/build-site.rb \
+  --spec-pdf-core /path/to/spec-pdf-core \
+  --samples /path/to/mn-samples-pdfa \
+  --output _site
+----
+
+The `spec-pdf-core` checkout must include its submodules
+(`git submodule update --init --recursive`), which carry the PDF Reference
+artwork and example attachments. The `Gemfile` pins the in-review
+`metanorma-taste#420` (PDFA theme fonts) and `metanorma-document#407` (site
+chrome) branches until those changes are released; a `moxml` pin works around
+the moxml/leptris version conflict in the released dependency set.
+
+`site-collection.yaml` names the two source repositories and the order in
+which they are collected: the PDF Reference
+(`pdf-association/spec-pdf-core`, manifest `metanorma-pdfa.yml`) is the spine,
+followed by the PDF Association documents (`metanorma/mn-samples-pdfa`,
+manifest `metanorma.yml`). The script reads each repository's own manifest,
+compiles every document to presentation XML in one build folder, writes the
+collection build manifest, and runs:
 
 [source,sh]
 ----
 metanorma-document to-site <build folder> -o _site --site site.yaml
 ----
 
-`site.yaml` names the `pdfa` HTML theme, the top navigation, the front-page
-hero and sponsors, and the footer. The PDF Reference
-(`pdf-association/spec-pdf-core`) is the spine the site is built around;
-the PDF Association documents are collected alongside it and linked from the
-collection build.
+`site.yaml` names the `pdfa` HTML theme, the top navigation (including the
+PDF Reference spine and the front-page document list), the front-page hero
+and sponsors, and the footer. Brand and sponsor logos are local files under
+`assets/`; they are resolved relative to `site.yaml` and copied into the
+built site.
+
+The GitHub Actions workflow (`.github/workflows/site.yml`) builds the same
+collection on pushes and pull requests and deploys the `_site` artifact to
+GitHub Pages from `main`. The workflow pins the `spec-pdf-core` and
+`mn-samples-pdfa` commits it builds. Enable GitHub Pages with "GitHub Actions"
+as the source. The PDF Reference repository is private: configure the
+repository secret `PDFA_SPEC_PDF_CORE_TOKEN` with read-only access to
+`pdf-association/spec-pdf-core` and its submodules for the workflow to build
+it.
 
 
 == Types of documents

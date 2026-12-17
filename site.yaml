@@ -7,10 +7,15 @@ description: PDF Association specifications, application notes, technical notes 
 theme: pdfa
 brand:
   name: PDF Association
+  logo: assets/pdfa-logo.svg
   href: index.html
 nav:
   - label: Home
     href: index.html
+  - label: PDF Reference
+    href: pdf-reference/index.html
+  - label: Documents
+    href: index.html#documents
   - label: PDF Association
     href: https://pdfa.org
 hero:
@@ -19,7 +24,13 @@ hero:
   subtitle: Specifications, application notes, technical notes and best practice guides for PDF technology.
 sponsors:
   - name: Adobe
+    url: https://www.adobe.com/
+    logo: assets/adobe_logo.png
   - name: Apryse
+    url: https://www.apryse.com/
+    logo: assets/apryse_logo.png
   - name: Foxit
+    url: https://www.foxit.com/
+    logo: assets/foxit_logo.png
 documents_heading: Documents
 footer_text: PDF Association

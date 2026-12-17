@@ -1,0 +1,91 @@
+name: site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout site configuration
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Require the PDF Reference checkout token
+        env:
+          PDFA_SPEC_PDF_CORE_TOKEN: ${{ secrets.PDFA_SPEC_PDF_CORE_TOKEN }}
+        run: |
+          if [ -z "$PDFA_SPEC_PDF_CORE_TOKEN" ]; then
+            echo "::error::Configure the PDFA_SPEC_PDF_CORE_TOKEN repository secret with read-only access to pdf-association/spec-pdf-core and its submodules."
+            exit 1
+          fi
+
+      - name: Checkout PDF Reference spine
+        uses: actions/checkout@v4
+        with:
+          repository: pdf-association/spec-pdf-core
+          ref: ab113ef0a22c031e808100b4272517a4eaec7841
+          path: .site-deps/spec-pdf-core
+          token: ${{ secrets.PDFA_SPEC_PDF_CORE_TOKEN }}
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Checkout PDF Association documents
+        uses: actions/checkout@v4
+        with:
+          repository: metanorma/mn-samples-pdfa
+          ref: 2f49e0908e1104f2cb63b2e206f54b32ff6b5ecd
+          path: .site-deps/mn-samples-pdfa
+          persist-credentials: false
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0.7"
+          bundler-cache: true
+
+      - name: Build the site
+        run: |
+          bundle exec ruby scripts/build-site.rb \
+            --spec-pdf-core .site-deps/spec-pdf-core \
+            --samples .site-deps/mn-samples-pdfa \
+            --output _site
+
+      - name: Configure Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
