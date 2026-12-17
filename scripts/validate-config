@@ -1,0 +1,1613 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# PDFA collection/site rendering-configuration validator.
+#
+# Standard-library Ruby only: no metanorma gems are loaded and the repository
+# has no dependency on unreleased library code. The validator checks the
+# static configuration shape defined by the collection rendering model,
+# reference integrity, path safety, the data-only/no-code contract and (when
+# a metanorma-taste checkout is available) the PDFA taste site profile that
+# the configuration references.
+#
+# Usage:
+#   ruby scripts/validate-config validate [--config PATH] [--taste-dir DIR]
+#   ruby scripts/validate-config selftest
+#
+# Exit status is non-zero when validation finds an error or a self-test
+# mutation is not detected.
+
+require "yaml"
+require "uri"
+require "pathname"
+require "optparse"
+
+ROOT = File.expand_path("..", __dir__)
+DEFAULT_CONFIG = File.join(ROOT, "rendering.yml")
+MAX_CONFIG_BYTES = 2 * 1024 * 1024
+
+TOP_KEYS = %w[
+  schema_version sources collection edition query variants parameters
+  views layouts profiles outputs site extensions strict
+].freeze
+SOURCE_KEYS = %w[
+  name adapter root url ref ref_patterns start_paths include_patterns
+  exclude_patterns credentials_ref options
+].freeze
+QUERY_KEYS = %w[
+  kind ids parent level depth metadata predicates edition locale script
+  language stage amendment direction
+].freeze
+PREDICATE_KEYS = %w[field operator value values].freeze
+PREDICATE_OPERATORS = %w[eq ne in exists prefix contains].freeze
+NODE_FIELDS = %w[
+  id kind title slug canonical canonical_id content_hash aliases
+  identity.canonical identity.content_hash
+].freeze
+VARIANT_FIELDS = %w[edition locale script language stage amendment
+                    direction].freeze
+PARAMETER_KEYS = %w[name value default type description].freeze
+VIEW_KEYS = %w[name description query].freeze
+LAYOUT_KEYS = %w[name strategy path_template group_by metadata].freeze
+LAYOUT_STRATEGIES = %w[one-entry-per-route one-entry-per-file grouped
+                       single-publication].freeze
+LAYOUT_TOKENS = %w[
+  id kind slug title_slug anchor root root_id ancestor_path level numbering
+  index group group_slug
+].freeze
+PROFILE_KEYS = %w[name kind version source options].freeze
+PROFILE_KINDS = %w[site theme pdf profile].freeze
+OUTPUT_KEYS = %w[name kind view layout profile destination options].freeze
+OUTPUT_KINDS = %w[site-spa site-static pdf html xml docx epub json].freeze
+SITE_KEYS = %w[
+  base_url base_path start_route routing_policy redirects nav_override search
+  feeds metadata edit_url
+].freeze
+ROUTING_POLICY_KEYS = %w[
+  html_extension_style trailing_slash case_sensitive latest_segment
+  prerelease_segment
+].freeze
+REDIRECT_KEYS = %w[from to status].freeze
+EXTENSION_KEYS = %w[name kind version options].freeze
+KNOWN_ADAPTERS = %w[manifest directory-tree git bundle package].freeze
+
+FORBIDDEN_CODE_KEYS = %w[
+  scripts script code renderer renderers hook hooks plugin plugins command
+  commands shell exec eval require load build_script
+].freeze
+FORBIDDEN_NAV_KEYS = %w[
+  navigation nav nav_override menu toc document_order documents order pages
+].freeze
+FORBIDDEN_CREDENTIAL_KEYS = %w[
+  password passwd token secret secrets api_key apikey credentials
+  authorization auth
+].freeze
+
+SECRET_PATTERNS = [
+  /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/,
+  /\bgh[pousr]_[A-Za-z0-9_]{20,}\b/,
+  /\bgithub_pat_[A-Za-z0-9_]{20,}\b/,
+  /\bglpat-[A-Za-z0-9_-]{20,}\b/,
+  /\bAKIA[0-9A-Z]{16}\b/,
+  %r{[a-z][a-z0-9+.-]*://[^/\s:@]+:[^/\s@]+@},
+].freeze
+CODE_MARKERS = ["!ruby", "<%", "%>", "{{", "{%"].freeze
+
+module PathChecks
+  module_function
+
+  def absolute_path?(value)
+    value.start_with?("/") || value.match?(/\A[A-Za-z]:[\\\/]/)
+  end
+
+  def relative_path_problem(value)
+    return "not a string" unless value.is_a?(String)
+    return "empty path" if value.strip.empty?
+    return "null byte not allowed" if value.include?("\x00")
+    return "backslash not allowed" if value.include?("\\")
+    return "absolute path not allowed" if absolute_path?(value)
+
+    segments = value.split("/", -1)
+    return "empty path segment" if segments.any?(&:empty?)
+    return "relative segment not allowed" if segments.any? { |s| %w[. ..].include?(s) }
+
+    nil
+  end
+
+  def glob_pattern_problem(value)
+    problem = relative_path_problem(value)
+    return problem if problem
+
+    nil
+  end
+
+  def layout_template_problem(value)
+    problem = relative_path_problem(value)
+    return problem if problem
+
+    unknown = value.scan(/\{([a-z_]+)\}/).flatten.uniq - LAYOUT_TOKENS
+    return "unknown token(s) #{unknown.join(', ')}" unless unknown.empty?
+
+    nil
+  end
+
+  def url_problem(value)
+    return "not a string" unless value.is_a?(String)
+    return "empty URL" if value.strip.empty?
+
+    uri = begin
+      URI.parse(value)
+    rescue URI::InvalidURIError
+      return "invalid URL"
+    end
+    return "only https URLs are allowed" unless uri.scheme == "https"
+    return "missing host" if uri.host.to_s.empty?
+    return "credentials in URL are not allowed" if uri.userinfo || uri.user || uri.password
+    return "query or fragment not allowed" if uri.query || uri.fragment
+
+    nil
+  end
+
+  def git_ref_problem(value)
+    return "not a string" unless value.is_a?(String)
+    return "missing ref" if value.strip.empty?
+    if value.match?(/\A[0-9a-fA-F]{40}\z/) || value.match?(/\A[0-9a-fA-F]{64}\z/)
+      return "hardcoded commit SHA is not allowed; use a branch or tag ref"
+    end
+    if value.start_with?("-") || value.include?("..") ||
+       value.match?(/[\s~^:?*\[\\]/) || value.end_with?("/", ".lock")
+      return "invalid git ref"
+    end
+
+    nil
+  end
+
+  def ref_pattern_problem(value)
+    return "not a string" unless value.is_a?(String)
+    return "empty ref pattern" if value.strip.empty?
+    return "ref pattern must start with refs/" unless value.start_with?("refs/")
+    return "invalid ref pattern" if value.include?("..") || value.include?("\\") ||
+                                    value.include?("\x00")
+
+    nil
+  end
+
+  def identifier_problem(value)
+    return "not a string" unless value.is_a?(String)
+    return "empty identifier" if value.strip.empty?
+    return "invalid identifier" unless value.match?(/\A[A-Za-z][A-Za-z0-9._-]*\z/)
+    return "credential value looks embedded" if value.match?(SECRET_PATTERNS[1]) ||
+                                                value.match?(SECRET_PATTERNS[2])
+
+    nil
+  end
+end
+
+def diagnostic(code, severity, message, subject = "", details = {})
+  {
+    "code" => code,
+    "severity" => severity,
+    "message" => message,
+    "subject" => subject.to_s,
+    "details" => details,
+  }
+end
+
+def deep_dup(value)
+  Marshal.load(Marshal.dump(value))
+end
+
+class ConfigValidator
+  attr_reader :diagnostics
+
+  def initialize(config_path: DEFAULT_CONFIG, taste_dir: nil,
+                 taste_dir_explicit: false, check_taste: true)
+    @config_path = config_path
+    @taste_dir = taste_dir
+    @taste_dir_explicit = taste_dir_explicit
+    @check_taste = check_taste
+    @diagnostics = []
+  end
+
+  def validate_file(path = @config_path)
+    @diagnostics = []
+    @config_path = path
+    unless File.file?(path)
+      add("missing_config", "error", "Configuration file not found: #{path}", path)
+      return diagnostics
+    end
+    if File.size(path) > MAX_CONFIG_BYTES
+      add("config_too_large", "error", "Configuration file is too large", path)
+      return diagnostics
+    end
+    raw = File.read(path, encoding: "UTF-8")
+    unless raw.valid_encoding?
+      add("invalid_encoding", "error", "Configuration is not valid UTF-8", path)
+      return diagnostics
+    end
+    data = parse_yaml(raw, path)
+    return diagnostics if data.nil?
+
+    validate_data(data, raw)
+  rescue SystemCallError => e
+    add("read_error", "error", "Cannot read configuration: #{e.message}", path)
+    diagnostics
+  end
+
+  def validate_data(data, raw_text = nil)
+    @diagnostics = []
+    scan_raw_text(raw_text) if raw_text
+    unless data.is_a?(Hash)
+      add("invalid_config", "error", "Configuration must be a YAML mapping", "$")
+      return diagnostics
+    end
+    @data = data
+    scan_tree(data)
+    validate_top(data)
+    check_taste_profile if @check_taste && errors.none?
+    diagnostics
+  end
+
+  def errors
+    diagnostics.select { |d| d["severity"] == "error" }
+  end
+
+  def warnings
+    diagnostics.select { |d| d["severity"] == "warning" }
+  end
+
+  def infos
+    diagnostics.select { |d| d["severity"] == "info" }
+  end
+
+  private
+
+  def add(code, severity, message, subject = "", details = {})
+    @diagnostics << diagnostic(code, severity, message, subject, details)
+  end
+
+  def error(code, message, subject = "", details = {})
+    add(code, "error", message, subject, details)
+  end
+
+  def warning(code, message, subject = "", details = {})
+    add(code, "warning", message, subject, details)
+  end
+
+  def info(code, message, subject = "", details = {})
+    add(code, "info", message, subject, details)
+  end
+
+  def parse_yaml(raw, path)
+    YAML.safe_load(raw, permitted_classes: [], aliases: false,
+                        filename: path)
+  rescue Psych::Exception => e
+    error("invalid_yaml", "Cannot parse configuration: #{e.message}", path)
+    nil
+  end
+
+  # -- data-only contract and path-safe static data -------------------------
+
+  def scan_raw_text(raw)
+    if raw.include?("\x00")
+      error("invalid_encoding", "Configuration contains a null byte", @config_path)
+    end
+    CODE_MARKERS.each do |marker|
+      next unless raw.include?(marker)
+
+      error("executable_content",
+            "Configuration contains executable/template marker '#{marker}'",
+            @config_path)
+    end
+    SECRET_PATTERNS.each do |pattern|
+      next unless raw.match?(pattern)
+
+      error("secret_in_config",
+            "Configuration contains a value that looks like a credential",
+            @config_path)
+    end
+    if raw.scan(/(?<![0-9a-fA-F])[0-9a-f]{40}(?![0-9a-fA-F])/).any?
+      error("hardcoded_sha",
+            "Configuration contains a 40-character hexadecimal value " \
+            "that looks like a commit SHA", @config_path)
+    end
+  end
+
+  def scan_tree(value, path = "$")
+    case value
+    when Hash
+      value.each do |key, child|
+        unless key.is_a?(String)
+          error("invalid_key", "#{path}: mapping key must be a string", path)
+          next
+        end
+        check_key(key, "#{path}.#{key}")
+        scan_tree(child, "#{path}.#{key}")
+      end
+    when Array
+      value.each_with_index { |child, index| scan_tree(child, "#{path}[#{index}]") }
+    when String
+      SECRET_PATTERNS.each do |pattern|
+        next unless value.match?(pattern)
+
+        error("secret_in_config",
+              "Value at #{path} looks like a credential", path)
+      end
+    when Integer, Float, TrueClass, FalseClass, NilClass
+      nil
+    else
+      error("invalid_value", "#{path}: value must be plain YAML data", path)
+    end
+  end
+
+  def check_key(key, path)
+    if key.match?(/split/i)
+      error("forbidden_split_field",
+            "Field '#{key}' is not allowed; entry boundaries are output " \
+            "layout data, never content splitting", path)
+    end
+    if FORBIDDEN_CODE_KEYS.include?(key)
+      error("forbidden_code_key",
+            "Field '#{key}' is not allowed; configuration is static data only",
+            path)
+    end
+    if FORBIDDEN_NAV_KEYS.include?(key)
+      error("forbidden_navigation_key",
+            "Field '#{key}' is not allowed; navigation and document order " \
+            "are derived from the collection model", path)
+    end
+    if FORBIDDEN_CREDENTIAL_KEYS.include?(key)
+      error("forbidden_credential_key",
+            "Field '#{key}' is not allowed; credential handling belongs to " \
+            "the source adapter configuration", path)
+    end
+  end
+
+  def plain_data?(value)
+    case value
+    when String, Integer, Float, TrueClass, FalseClass, NilClass
+      true
+    when Array
+      value.all? { |item| plain_data?(item) }
+    when Hash
+      value.all? { |key, item| key.is_a?(String) && plain_data?(item) }
+    else
+      false
+    end
+  end
+
+  # -- top-level shape ------------------------------------------------------
+
+  def validate_top(data)
+    (data.keys - TOP_KEYS).each do |key|
+      error("unknown_key", "Unknown top-level key '#{key}'", key) unless
+        forbidden_key_reported?(key)
+    end
+    unless data["schema_version"] == "1"
+      error("invalid_schema_version", "schema_version must be \"1\"",
+            "schema_version")
+    end
+    check_non_empty_string(data, "collection", "collection")
+    check_non_empty_string(data, "edition", "edition")
+    validate_sources(data["sources"])
+    validate_query(data["query"], "query")
+    validate_variants(data["variants"])
+    validate_parameters(data["parameters"])
+    validate_views(data["views"])
+    validate_layouts(data["layouts"])
+    validate_profiles(data["profiles"])
+    validate_outputs(data["outputs"])
+    validate_site(data["site"])
+    validate_extensions(data["extensions"])
+    unless [true, false].include?(data["strict"])
+      error("invalid_strict", "strict must be a boolean", "strict")
+    end
+    validate_expectations(data)
+  end
+
+  def forbidden_key_reported?(key)
+    key.match?(/split/i) || FORBIDDEN_CODE_KEYS.include?(key) ||
+      FORBIDDEN_NAV_KEYS.include?(key) ||
+      FORBIDDEN_CREDENTIAL_KEYS.include?(key)
+  end
+
+  def check_non_empty_string(hash, key, subject, required: true)
+    value = hash[key]
+    if value.nil?
+      error("missing_field", "Missing required field '#{key}'", subject) if required
+      return false
+    end
+    unless value.is_a?(String) && !value.strip.empty?
+      error("invalid_field", "Field '#{key}' must be a non-empty string",
+            subject)
+      return false
+    end
+    true
+  end
+
+  def check_allowed_keys(hash, allowed, subject)
+    return unless hash.is_a?(Hash)
+
+    (hash.keys - allowed).each do |key|
+      next if forbidden_key_reported?(key)
+
+      error("unknown_key", "Unknown key '#{key}'", subject)
+    end
+  end
+
+  # -- sources --------------------------------------------------------------
+
+  def validate_sources(sources)
+    unless sources.is_a?(Array) && sources.any?
+      error("invalid_sources", "sources must be a non-empty list", "sources")
+      return
+    end
+    sources.each_with_index do |source, index|
+      subject = source.is_a?(Hash) && source["name"].is_a?(String) &&
+                !source["name"].empty? ? source["name"] : "sources[#{index}]"
+      unless source.is_a?(Hash)
+        error("invalid_source", "Source must be a mapping", subject)
+        next
+      end
+      check_allowed_keys(source, SOURCE_KEYS, subject)
+      check_non_empty_string(source, "name", subject)
+      adapter = source["adapter"]
+      if !adapter.is_a?(String) || adapter.empty?
+        error("invalid_source", "Source needs an adapter", subject)
+      elsif !KNOWN_ADAPTERS.include?(adapter)
+        error("unknown_source_adapter",
+              "Source uses unknown adapter '#{adapter}'", subject,
+              { "adapter" => adapter, "known" => KNOWN_ADAPTERS })
+      end
+      url = source["url"]
+      root = source["root"]
+      if url.to_s.empty? && root.to_s.empty?
+        error("invalid_source", "Source needs a root or url", subject)
+      end
+      if !url.to_s.empty? && !root.to_s.empty?
+        error("ambiguous_source", "Source declares both root and url", subject)
+      end
+      validate_source_url(source, subject) unless url.to_s.empty?
+      validate_source_root(root, subject) unless root.to_s.empty?
+      validate_source_patterns(source, subject)
+      validate_source_credentials(source, subject)
+      validate_source_options(source, subject)
+    end
+    duplicate_names(sources, "source") if sources.all? { |s| s.is_a?(Hash) }
+  end
+
+  def validate_source_url(source, subject)
+    problem = PathChecks.url_problem(source["url"])
+    error("invalid_source_url", "Invalid source url: #{problem}", subject) if problem
+    ref = source["ref"]
+    if ref.to_s.empty?
+      error("missing_ref", "Source with a url needs a ref (branch or tag)", subject)
+    else
+      ref_problem = PathChecks.git_ref_problem(ref)
+      code = ref_problem.to_s.include?("SHA") ? "hardcoded_sha" : "invalid_ref"
+      error(code, "Invalid source ref '#{ref}': #{ref_problem}", subject) if ref_problem
+    end
+    Array(source["ref_patterns"]).each do |pattern|
+      problem = PathChecks.ref_pattern_problem(pattern)
+      error("invalid_ref_pattern", "Invalid ref_patterns entry: #{problem}",
+            subject) if problem
+    end
+  end
+
+  def validate_source_root(root, subject)
+    problem = PathChecks.relative_path_problem(root)
+    error("invalid_source_root", "Invalid source root: #{problem}", subject) if problem
+  end
+
+  def validate_source_patterns(source, subject)
+    %w[start_paths include_patterns exclude_patterns].each do |field|
+      value = source[field]
+      next if value.nil?
+      unless value.is_a?(Array)
+        error("invalid_field", "#{field} must be a list of strings", subject)
+        next
+      end
+      value.each do |pattern|
+        problem = field == "start_paths" ?
+          PathChecks.relative_path_problem(pattern) :
+          PathChecks.glob_pattern_problem(pattern)
+        error("invalid_path",
+              "Invalid #{field} entry '#{pattern}': #{problem}", subject) if problem
+      end
+    end
+  end
+
+  def validate_source_credentials(source, subject)
+    ref = source["credentials_ref"]
+    return if ref.nil?
+
+    problem = PathChecks.identifier_problem(ref)
+    error("invalid_credentials_ref",
+          "credentials_ref must be a symbolic adapter credential name: " \
+          "#{problem}", subject) if problem
+  end
+
+  def validate_source_options(source, subject)
+    options = source["options"]
+    return if options.nil?
+    unless options.is_a?(Hash) && plain_data?(options)
+      error("invalid_options", "options must be a plain data mapping", subject)
+      return
+    end
+    if options.key?("manifest")
+      manifest = options["manifest"]
+      problem = PathChecks.relative_path_problem(manifest)
+      if problem
+        error("invalid_path", "Invalid manifest path '#{manifest}': #{problem}",
+              subject)
+      elsif !manifest.end_with?(".yml", ".yaml")
+        error("invalid_path", "Manifest path must be a YAML file", subject)
+      end
+    end
+    if options.key?("role") && !options["role"].is_a?(String)
+      error("invalid_options", "Source option role must be a string", subject)
+    end
+    if options.key?("submodules") &&
+       ![true, false].include?(options["submodules"])
+      error("invalid_options", "Source option submodules must be a boolean",
+            subject)
+    end
+  end
+
+  def duplicate_names(items, section)
+    holder = items.map { |item| item["name"].to_s }.reject(&:empty?)
+    holder.tally.each do |name, count|
+      next if count < 2
+
+      error("duplicate_name",
+            "Duplicate #{section} name '#{name}'", "#{section}:#{name}",
+            { "section" => section, "name" => name, "count" => count })
+    end
+  end
+
+  # -- query / views / layouts ---------------------------------------------
+
+  def validate_query(query, subject)
+    unless query.is_a?(Hash)
+      error("invalid_query", "Query must be a mapping", subject)
+      return
+    end
+    check_allowed_keys(query, QUERY_KEYS, subject)
+    %w[kind parent edition locale script language stage amendment
+       direction].each do |field|
+      next if query[field].nil?
+
+      unless query[field].is_a?(String)
+        error("invalid_query", "Query field '#{field}' must be a string",
+              subject)
+      end
+    end
+    %w[ids].each do |field|
+      next if query[field].nil?
+      unless query[field].is_a?(Array) &&
+             query[field].all?(String)
+        error("invalid_query", "Query field '#{field}' must be a list of strings",
+              subject)
+      end
+    end
+    %w[level depth].each do |field|
+      next if query[field].nil?
+
+      unless query[field].is_a?(Integer) && query[field] >= 0
+        error("invalid_query", "Query field '#{field}' must be a non-negative integer",
+              subject)
+      end
+    end
+    if query["metadata"] && !plain_data?(query["metadata"])
+      error("invalid_query", "Query metadata must be plain data", subject)
+    end
+    predicates = query["predicates"]
+    return if predicates.nil?
+    unless predicates.is_a?(Array)
+      error("invalid_query", "Query predicates must be a list", subject)
+      return
+    end
+    predicates.each_with_index do |predicate, index|
+      validate_predicate(predicate, "#{subject}.predicates[#{index}]")
+    end
+  end
+
+  def validate_predicate(predicate, subject)
+    unless predicate.is_a?(Hash)
+      error("invalid_query_predicate", "Predicate must be a mapping", subject)
+      return
+    end
+    check_allowed_keys(predicate, PREDICATE_KEYS, subject)
+    field = predicate["field"]
+    if field.to_s.empty?
+      error("invalid_query_predicate", "Predicate has no field", subject)
+    elsif !supported_query_field?(field)
+      error("invalid_query_predicate",
+            "Unsupported predicate field '#{field}'", subject,
+            { "field" => field })
+    end
+    operator = predicate.key?("operator") ? predicate["operator"].to_s : "eq"
+    unless PREDICATE_OPERATORS.include?(operator)
+      error("invalid_query_predicate",
+            "Unsupported predicate operator '#{operator}'", subject,
+            { "operator" => operator })
+    end
+    if predicate.key?("value") && !predicate["value"].is_a?(String)
+      error("invalid_query_predicate", "Predicate value must be a string",
+            subject)
+    end
+    if predicate.key?("values") &&
+       !(predicate["values"].is_a?(Array) && predicate["values"].all?(String))
+      error("invalid_query_predicate", "Predicate values must be a list of strings",
+            subject)
+    end
+    if operator == "in" && Array(predicate["values"]).empty?
+      error("invalid_query_predicate", "Predicate operator 'in' needs values",
+            subject)
+    end
+  end
+
+  def supported_query_field?(field)
+    name = field.to_s
+    return true if name == "metadata" || name.start_with?("metadata.")
+    return true if NODE_FIELDS.include?(name)
+
+    VARIANT_FIELDS.include?(name.delete_prefix("variant."))
+  end
+
+  def validate_variants(variants)
+    return if variants.nil?
+    unless variants.is_a?(Hash)
+      error("invalid_variants", "variants must be a mapping", "variants")
+      return
+    end
+    check_allowed_keys(variants, VARIANT_FIELDS, "variants")
+    variants.each do |field, value|
+      next if value.is_a?(String)
+
+      error("invalid_variants", "Variant field '#{field}' must be a string",
+            "variants")
+    end
+  end
+
+  def validate_parameters(parameters)
+    return if parameters.nil?
+    unless parameters.is_a?(Array)
+      error("invalid_parameters", "parameters must be a list", "parameters")
+      return
+    end
+    parameters.each_with_index do |parameter, index|
+      subject = parameter.is_a?(Hash) && parameter["name"].is_a?(String) ?
+        "parameter:#{parameter['name']}" : "parameters[#{index}]"
+      unless parameter.is_a?(Hash)
+        error("invalid_parameter", "Parameter must be a mapping", subject)
+        next
+      end
+      check_allowed_keys(parameter, PARAMETER_KEYS, subject)
+      check_non_empty_string(parameter, "name", subject)
+      %w[value default type description].each do |field|
+        next if parameter[field].nil?
+
+        unless parameter[field].is_a?(String)
+          error("invalid_parameter", "Parameter field '#{field}' must be a string",
+                subject)
+        end
+      end
+    end
+    duplicate_names(parameters, "parameter") if parameters.all? { |p| p.is_a?(Hash) }
+  end
+
+  def validate_views(views)
+    unless views.is_a?(Array) && views.any?
+      error("invalid_views", "views must be a non-empty list", "views")
+      return
+    end
+    views.each_with_index do |view, index|
+      subject = view.is_a?(Hash) && view["name"].is_a?(String) ?
+        "view:#{view['name']}" : "views[#{index}]"
+      unless view.is_a?(Hash)
+        error("invalid_view", "View must be a mapping", subject)
+        next
+      end
+      check_allowed_keys(view, VIEW_KEYS, subject)
+      check_non_empty_string(view, "name", subject)
+      if view.key?("description") && !view["description"].is_a?(String)
+        error("invalid_view", "View description must be a string", subject)
+      end
+      if view["query"].nil?
+        error("invalid_view", "View has no query", subject)
+      else
+        validate_query(view["query"], subject)
+      end
+    end
+    duplicate_names(views, "view") if views.all? { |v| v.is_a?(Hash) }
+  end
+
+  def validate_layouts(layouts)
+    unless layouts.is_a?(Array) && layouts.any?
+      error("invalid_layouts", "layouts must be a non-empty list", "layouts")
+      return
+    end
+    layouts.each_with_index do |layout, index|
+      subject = layout.is_a?(Hash) && layout["name"].is_a?(String) ?
+        "layout:#{layout['name']}" : "layouts[#{index}]"
+      unless layout.is_a?(Hash)
+        error("invalid_layout", "Layout must be a mapping", subject)
+        next
+      end
+      check_allowed_keys(layout, LAYOUT_KEYS, subject)
+      check_non_empty_string(layout, "name", subject)
+      strategy = layout.key?("strategy") ? layout["strategy"] : "one-entry-per-route"
+      unless LAYOUT_STRATEGIES.include?(strategy.to_s)
+        error("unknown_layout_strategy",
+              "Unknown layout strategy '#{strategy}'", subject,
+              { "allowed" => LAYOUT_STRATEGIES })
+      end
+      if strategy.to_s == "grouped" && layout["group_by"].to_s.empty?
+        error("missing_group_by", "Grouped layout needs a group_by field", subject)
+      end
+      if layout.key?("group_by") && !layout["group_by"].is_a?(String)
+        error("invalid_layout", "Layout group_by must be a string", subject)
+      end
+      template = layout.key?("path_template") ? layout["path_template"] : "{id}.html"
+      template_problem = PathChecks.layout_template_problem(template.to_s)
+      if template_problem
+        error("invalid_layout_path",
+              "Invalid layout path_template '#{template}': #{template_problem}",
+              subject)
+      end
+      unknown_tokens = template.to_s.scan(/\{([a-z_]+)\}/).flatten.uniq -
+        LAYOUT_TOKENS
+      unknown_tokens.each do |token|
+        error("unknown_path_token",
+              "Layout uses unknown path token '{#{token}}'", subject,
+              { "token" => token, "allowed" => LAYOUT_TOKENS })
+      end
+      if layout["metadata"] && !plain_data?(layout["metadata"])
+        error("invalid_layout", "Layout metadata must be plain data", subject)
+      end
+    end
+    duplicate_names(layouts, "layout") if layouts.all? { |l| l.is_a?(Hash) }
+  end
+
+  # -- profiles -------------------------------------------------------------
+
+  def validate_profiles(profiles)
+    unless profiles.is_a?(Array) && profiles.any?
+      error("invalid_profiles", "profiles must be a non-empty list", "profiles")
+      return
+    end
+    profiles.each_with_index do |profile, index|
+      subject = profile.is_a?(Hash) && profile["name"].is_a?(String) ?
+        "profile:#{profile['name']}" : "profiles[#{index}]"
+      unless profile.is_a?(Hash)
+        error("invalid_profile", "Profile must be a mapping", subject)
+        next
+      end
+      check_allowed_keys(profile, PROFILE_KEYS, subject)
+      check_non_empty_string(profile, "name", subject)
+      check_non_empty_string(profile, "kind", subject)
+      kind = profile["kind"]
+      unless kind.nil? || PROFILE_KINDS.include?(kind)
+        error("invalid_profile", "Unknown profile kind '#{kind}'", subject,
+              { "allowed" => PROFILE_KINDS })
+      end
+      %w[version source].each do |field|
+        next if profile[field].nil?
+
+        unless profile[field].is_a?(String) && !profile[field].strip.empty?
+          error("invalid_profile", "Profile #{field} must be a non-empty string",
+                subject)
+        end
+      end
+      unless profile["source"].is_a?(String) && !profile["source"].strip.empty?
+        error("invalid_profile", "Profile needs a source reference", subject)
+      end
+      options = profile["options"]
+      if options && !(options.is_a?(Hash) && plain_data?(options))
+        error("invalid_profile", "Profile options must be a plain data mapping",
+              subject)
+      elsif options.is_a?(Hash)
+        validate_profile_options(profile, subject)
+      end
+    end
+    duplicate_names(profiles, "profile") if profiles.all? { |p| p.is_a?(Hash) }
+  end
+
+  def validate_profile_options(profile, subject)
+    options = profile["options"]
+    file = options["file"]
+    if file
+      problem = PathChecks.relative_path_problem(file)
+      if problem
+        error("invalid_profile_path",
+              "Invalid profile file path '#{file}': #{problem}", subject)
+      elsif profile["source"] == "metanorma-taste"
+        taste = options["taste"]
+        taste_problem = PathChecks.identifier_problem(taste)
+        if taste_problem
+          error("invalid_profile", "Profile needs a taste identifier: #{taste_problem}",
+                subject)
+        elsif !file.start_with?("data/#{taste}/")
+          error("invalid_profile_path",
+                "Taste profile file must live under data/#{taste}/", subject,
+                { "file" => file, "taste" => taste })
+        end
+      end
+    elsif profile["source"] == "metanorma-taste"
+      error("invalid_profile", "metanorma-taste profile needs options.file",
+            subject)
+    end
+    if options.key?("checksum") &&
+       !options["checksum"].to_s.match?(/\Asha256:[0-9a-f]{64}\z/)
+      error("invalid_profile", "Profile checksum must be a sha256 digest", subject)
+    end
+  end
+
+  # -- outputs --------------------------------------------------------------
+
+  def validate_outputs(outputs)
+    unless outputs.is_a?(Array) && outputs.any?
+      error("invalid_outputs", "outputs must be a non-empty list", "outputs")
+      return
+    end
+    view_names = names_of(@data["views"])
+    layout_names = names_of(@data["layouts"])
+    profile_names = names_of(@data["profiles"])
+    destinations = []
+    outputs.each_with_index do |output, index|
+      subject = output.is_a?(Hash) && output["name"].is_a?(String) ?
+        "output:#{output['name']}" : "outputs[#{index}]"
+      unless output.is_a?(Hash)
+        error("invalid_output", "Output must be a mapping", subject)
+        next
+      end
+      check_allowed_keys(output, OUTPUT_KEYS, subject)
+      check_non_empty_string(output, "name", subject)
+      check_non_empty_string(output, "kind", subject)
+      kind = output["kind"]
+      unless kind.nil? || OUTPUT_KINDS.include?(kind)
+        error("invalid_output", "Unknown output kind '#{kind}'", subject,
+              { "allowed" => OUTPUT_KINDS })
+      end
+      %w[view layout profile].each do |field|
+        value = output[field]
+        if value.to_s.empty?
+          error("invalid_output", "Output needs a #{field} reference", subject)
+          next
+        end
+        names = case field
+                when "view" then view_names
+                when "layout" then layout_names
+                else profile_names
+                end
+        next if names.include?(value)
+
+        code = "unresolved_#{field}"
+        error(code, "Output references unknown #{field} '#{value}'", subject,
+              { field => value })
+      end
+      destination = output["destination"]
+      problem = PathChecks.relative_path_problem(destination)
+      if problem
+        error("invalid_destination",
+              "Invalid output destination '#{destination}': #{problem}", subject)
+      else
+        destinations << [destination, subject]
+      end
+      if output["options"] && !(output["options"].is_a?(Hash) &&
+                                 plain_data?(output["options"]))
+        error("invalid_output", "Output options must be plain data", subject)
+      end
+    end
+    duplicate_names(outputs, "output") if outputs.all? { |o| o.is_a?(Hash) }
+    destinations.group_by(&:first).each do |path, items|
+      next if items.length < 2
+
+      error("destination_collision",
+            "Outputs share destination '#{path}': " \
+            "#{items.map(&:last).join(', ')}", path)
+    end
+  end
+
+  def names_of(items)
+    Array(items).filter_map do |item|
+      item.is_a?(Hash) && item["name"].is_a?(String) ? item["name"] : nil
+    end
+  end
+
+  # -- site settings --------------------------------------------------------
+
+  def validate_site(site)
+    unless site.is_a?(Hash)
+      error("invalid_site", "site must be a mapping", "site")
+      return
+    end
+    check_allowed_keys(site, SITE_KEYS, "site")
+    if site.key?("nav_override") && !site["nav_override"].nil?
+      error("forbidden_navigation_key",
+            "nav_override is not allowed; navigation is derived from the model",
+            "site.nav_override")
+    end
+    if !site["base_url"].nil?
+      problem = PathChecks.url_problem(site["base_url"])
+      error("invalid_base_url", "Invalid site base_url: #{problem}", "site") if problem
+    end
+    if !site["base_path"].nil?
+      path = site["base_path"]
+      if !path.is_a?(String) || !path.start_with?("/") ||
+         path.split("/").include?("..")
+        error("invalid_base_path", "site base_path must be an absolute path " \
+              "without '..' segments", "site")
+      end
+    end
+    if !site["start_route"].nil?
+      problem = PathChecks.relative_path_problem(site["start_route"])
+      error("invalid_start_route", "Invalid site start_route: #{problem}",
+            "site") if problem
+    end
+    if !site["edit_url"].nil?
+      url = site["edit_url"]
+      if !url.is_a?(String) || !url.start_with?("https://")
+        error("invalid_edit_url", "site edit_url must be an https URL", "site")
+      end
+    end
+    validate_routing_policy(site["routing_policy"])
+    validate_redirects(site["redirects"])
+    %w[search feeds metadata].each do |field|
+      next unless site.key?(field)
+      next if site[field].is_a?(Hash) && plain_data?(site[field])
+
+      error("invalid_site", "site #{field} must be a plain data mapping",
+            "site.#{field}")
+    end
+    validate_site_metadata(site["metadata"])
+  end
+
+  def validate_routing_policy(policy)
+    return if policy.nil?
+    unless policy.is_a?(Hash)
+      error("invalid_routing_policy", "routing_policy must be a mapping", "site")
+      return
+    end
+    check_allowed_keys(policy, ROUTING_POLICY_KEYS, "site.routing_policy")
+    style = policy["html_extension_style"]
+    if !style.nil? && !%w[default drop indexify].include?(style.to_s)
+      error("invalid_routing_policy",
+            "Unknown html_extension_style '#{style}'", "site.routing_policy",
+            { "allowed" => %w[default drop indexify] })
+    end
+    %w[trailing_slash case_sensitive].each do |field|
+      next if policy[field].nil?
+      next if [true, false].include?(policy[field])
+
+      error("invalid_routing_policy", "routing_policy.#{field} must be a boolean",
+            "site.routing_policy")
+    end
+    %w[latest_segment prerelease_segment].each do |field|
+      next if policy[field].nil?
+      next if policy[field].is_a?(String) && !policy[field].strip.empty?
+
+      error("invalid_routing_policy",
+            "routing_policy.#{field} must be a non-empty string",
+            "site.routing_policy")
+    end
+  end
+
+  def validate_redirects(redirects)
+    return if redirects.nil?
+    unless redirects.is_a?(Array)
+      error("invalid_redirect", "site.redirects must be a list", "site.redirects")
+      return
+    end
+    redirects.each_with_index do |redirect, index|
+      subject = "site.redirects[#{index}]"
+      unless redirect.is_a?(Hash)
+        error("invalid_redirect", "Redirect must be a mapping", subject)
+        next
+      end
+      check_allowed_keys(redirect, REDIRECT_KEYS, subject)
+      %w[from to].each do |field|
+        value = redirect[field]
+        if !value.is_a?(String) || value.strip.empty? ||
+           value.include?("\\") || value.include?("\x00") ||
+           value.include?("://") || value.split("/").include?("..")
+          error("invalid_redirect", "Redirect #{field} must be a safe site path",
+                subject)
+        end
+      end
+      if redirect.key?("status") &&
+         !(redirect["status"].is_a?(Integer) &&
+           (300..399).cover?(redirect["status"]))
+        error("invalid_redirect", "Redirect status must be a 3xx integer", subject)
+      end
+    end
+  end
+
+  def validate_site_metadata(metadata)
+    unless metadata.is_a?(Hash)
+      error("invalid_site", "site.metadata must be a mapping", "site.metadata")
+      return
+    end
+    %w[title description site_name language direction].each do |field|
+      value = metadata[field]
+      if !value.is_a?(String) || value.strip.empty?
+        error("invalid_site_metadata",
+              "site.metadata.#{field} must be a non-empty string",
+              "site.metadata")
+      end
+    end
+    keywords = metadata["keywords"]
+    if !keywords.nil? &&
+       !(keywords.is_a?(Array) && keywords.all? { |k| k.is_a?(String) })
+      error("invalid_site_metadata",
+            "site.metadata.keywords must be a list of strings", "site.metadata")
+    end
+    profile_name = metadata["site_profile"]
+    if profile_name.to_s.empty?
+      error("missing_site_profile_reference",
+            "site.metadata.site_profile must reference the PDFA taste site profile",
+            "site.metadata")
+      return
+    end
+    site_profile = Array(@data["profiles"]).find do |profile|
+      profile.is_a?(Hash) && profile["name"] == profile_name
+    end
+    if site_profile.nil?
+      error("unresolved_profile",
+            "site.metadata.site_profile references unknown profile " \
+            "'#{profile_name}'", "site.metadata")
+    elsif site_profile["kind"] != "site"
+      error("invalid_site_profile_reference",
+            "site.metadata.site_profile must reference a site profile",
+            "site.metadata")
+    end
+  end
+
+  def validate_extensions(extensions)
+    return if extensions.nil?
+    unless extensions.is_a?(Array)
+      error("invalid_extensions", "extensions must be a list", "extensions")
+      return
+    end
+    extensions.each_with_index do |extension, index|
+      subject = extension.is_a?(Hash) && extension["name"].is_a?(String) ?
+        "extension:#{extension['name']}" : "extensions[#{index}]"
+      unless extension.is_a?(Hash)
+        error("invalid_extension", "Extension must be a mapping", subject)
+        next
+      end
+      check_allowed_keys(extension, EXTENSION_KEYS, subject)
+      check_non_empty_string(extension, "name", subject)
+      %w[kind version].each do |field|
+        next if extension[field].nil?
+        next if extension[field].is_a?(String)
+
+        error("invalid_extension", "Extension #{field} must be a string", subject)
+      end
+      if extension["options"] &&
+         !(extension["options"].is_a?(Hash) &&
+           plain_data?(extension["options"]))
+        error("invalid_extension", "Extension options must be plain data", subject)
+      end
+    end
+    duplicate_names(extensions, "extension") if extensions.all? { |e| e.is_a?(Hash) }
+  end
+
+  # -- acceptance expectations for the PDFA slice ---------------------------
+
+  def validate_expectations(data)
+    expectations_sources(data)
+    expectations_views(data)
+    expectations_layouts(data)
+    expectations_profiles(data)
+    expectations_outputs(data)
+  end
+
+  def expectations_sources(data)
+    sources = Array(data["sources"]).select { |source| source.is_a?(Hash) }
+    spine = sources.find { |source| source.dig("options", "role") == "spine" }
+    members = sources.find { |source| source.dig("options", "role") == "members" }
+    if spine.nil?
+      error("missing_spine_source",
+            "Configuration must declare a spine source for spec-pdf-core",
+            "sources")
+    else
+      if spine.dig("options", "manifest") != "metanorma-pdfa.yml"
+        error("invalid_spine_source",
+              "Spine source must use the spec-pdf-core metanorma-pdfa.yml manifest",
+              "source:#{spine['name']}")
+      end
+      if spine["credentials_ref"].to_s.empty?
+        warning("spine_credentials_ref_missing",
+                "Spine source should declare a symbolic credentials_ref for " \
+                "adapter-level credential handling", "source:#{spine['name']}")
+      end
+    end
+    if members.nil?
+      error("missing_members_source",
+            "Configuration must declare a PDFA documents source", "sources")
+    elsif members.dig("options", "manifest") != "metanorma.yml"
+      error("invalid_members_source",
+            "PDFA documents source must use the repository metanorma.yml manifest",
+            "source:#{members['name']}")
+    end
+  end
+
+  def expectations_views(data)
+    names = names_of(data["views"])
+    %w[site-pages document-pages].each do |view|
+      error("missing_view", "Required view '#{view}' is missing", "views") unless
+        names.include?(view)
+    end
+    site_view = Array(data["views"]).find do |view|
+      view.is_a?(Hash) && view["name"] == "site-pages"
+    end
+    return unless site_view
+
+    query = site_view["query"]
+    predicates = query.is_a?(Hash) ? Array(query["predicates"]) : []
+    kind_predicate = predicates.find do |predicate|
+      predicate.is_a?(Hash) && predicate["field"] == "kind" &&
+        predicate["operator"] == "in"
+    end
+    kind_values = kind_predicate ? Array(kind_predicate["values"]) : []
+    missing_kinds = %w[document publication section part edition annex] - kind_values
+    if kind_predicate.nil? || kind_predicate["operator"] != "in" ||
+       !missing_kinds.empty?
+      warning("site_pages_kind_query_incomplete",
+              "site-pages should select publication/document and spine node kinds",
+              "view:site-pages")
+    end
+  end
+
+  def expectations_layouts(data)
+    names = names_of(data["layouts"])
+    %w[site-routes site-static-files whole-publication].each do |layout|
+      error("missing_layout", "Required layout '#{layout}' is missing",
+            "layouts") unless names.include?(layout)
+    end
+  end
+
+  def expectations_profiles(data)
+    profiles = Array(data["profiles"]).select { |p| p.is_a?(Hash) }
+    site_profile = profiles.find { |profile| profile["kind"] == "site" }
+    if site_profile.nil?
+      error("missing_site_profile",
+            "Configuration must reference the PDFA taste site profile",
+            "profiles")
+      return
+    end
+    unless site_profile["source"] == "metanorma-taste" &&
+           site_profile.dig("options", "taste") == "pdfa" &&
+           site_profile.dig("options", "file") == "data/pdfa/site.yaml"
+      error("invalid_site_profile",
+            "Site profile must reference metanorma-taste data/pdfa/site.yaml",
+            "profile:#{site_profile['name']}")
+    end
+  end
+
+  def expectations_outputs(data)
+    outputs = Array(data["outputs"]).select { |o| o.is_a?(Hash) }
+    by_kind = outputs.group_by { |output| output["kind"] }
+    %w[site-spa site-static pdf].each do |kind|
+      if Array(by_kind[kind]).empty?
+        error("missing_required_output",
+              "Configuration must declare a '#{kind}' output", "outputs")
+      end
+    end
+    site_spa = Array(by_kind["site-spa"]).first
+    site_static = Array(by_kind["site-static"]).first
+    if site_spa && site_static
+      if site_spa["view"] != site_static["view"]
+        error("site_view_mismatch",
+              "site-spa and site-static must share the same view", "outputs")
+      end
+      spa_layout = layout_named(data, site_spa["layout"])
+      static_layout = layout_named(data, site_static["layout"])
+      if spa_layout && static_layout &&
+         spa_layout["path_template"] != static_layout["path_template"]
+        error("site_layout_path_mismatch",
+              "site-spa and site-static layouts must use the same path template",
+              "outputs")
+      end
+      %w[site_spa site_static].each do |name|
+        output = outputs.find { |item| item["name"] == name }
+        next unless output
+
+        profile = profile_named(data, output["profile"])
+        if profile && profile["kind"] != "site"
+          error("invalid_output_profile",
+                "#{name} must reference a site profile", "output:#{name}")
+        end
+      end
+    end
+    pdf = Array(by_kind["pdf"]).first
+    return unless pdf
+
+    pdf_layout = layout_named(data, pdf["layout"])
+    if pdf_layout &&
+       pdf_layout["strategy"] != "single-publication"
+      error("invalid_pdf_layout",
+            "PDF output must use a single-publication layout",
+            "output:pdf")
+    end
+    pdf_profile = profile_named(data, pdf["profile"])
+    if pdf_profile && pdf_profile["kind"] != "pdf"
+      error("invalid_output_profile",
+            "PDF output must reference a pdf profile", "output:pdf")
+    end
+  end
+
+  def layout_named(data, name)
+    Array(data["layouts"]).find do |layout|
+      layout.is_a?(Hash) && layout["name"] == name
+    end
+  end
+
+  def profile_named(data, name)
+    Array(data["profiles"]).find do |profile|
+      profile.is_a?(Hash) && profile["name"] == name
+    end
+  end
+
+  # -- optional on-disk taste profile check ---------------------------------
+
+  def taste_directory
+    explicit = @taste_dir_explicit || !ENV["PDFA_TASTE_DIR"].to_s.empty?
+    candidate = @taste_dir || ENV["PDFA_TASTE_DIR"]
+    candidate = File.expand_path(candidate) if candidate
+    if candidate.nil?
+      sibling = File.expand_path("../metanorma-taste", ROOT)
+      if File.directory?(sibling) &&
+         File.file?(File.join(sibling, "data/pdfa/site.yaml"))
+        candidate = sibling
+      end
+    end
+    [candidate, explicit]
+  end
+
+  def check_taste_profile
+    dir, explicit = taste_directory
+    if dir.nil?
+      info("taste_profile_unchecked",
+           "No metanorma-taste checkout found; profile path references were " \
+           "validated syntactically only (use --taste-dir to verify files)")
+      return
+    end
+    unless Dir.exist?(dir)
+      code = explicit ? "taste_profile_missing" : "taste_profile_unchecked"
+      error(code, "Taste directory not found: #{dir}", dir) if explicit
+      return unless explicit
+      return
+    end
+    base = File.realpath(dir)
+    Array(@data["profiles"]).each do |profile|
+      next unless profile.is_a?(Hash) && profile["source"] == "metanorma-taste"
+
+      file = profile.dig("options", "file")
+      next unless file.is_a?(String)
+
+      resolved = resolve_inside(base, file, "profile:#{profile['name']}")
+      next unless resolved
+      if profile["kind"] == "site" && file == "data/pdfa/site.yaml"
+        validate_taste_site_profile(resolved)
+      end
+    end
+  end
+
+  def resolve_inside(base, relative, subject)
+    expanded = File.expand_path(relative, base)
+    unless expanded == base || expanded.start_with?("#{base}#{File::SEPARATOR}")
+      error("profile_path_escape",
+            "Profile path '#{relative}' escapes the taste package", subject)
+      return nil
+    end
+    unless File.exist?(expanded)
+      error("missing_profile_reference",
+            "Profile file '#{relative}' not found in the taste package",
+            subject)
+      return nil
+    end
+    real = File.realpath(expanded)
+    unless real.start_with?("#{base}#{File::SEPARATOR}")
+      error("profile_path_escape",
+            "Profile path '#{relative}' resolves outside the taste package",
+            subject)
+      return nil
+    end
+    unless File.file?(real)
+      error("invalid_profile_reference",
+            "Profile reference '#{relative}' is not a file", subject)
+      return nil
+    end
+    real
+  rescue SystemCallError => e
+    error("profile_path_error", "Cannot resolve profile path: #{e.message}",
+          subject)
+    nil
+  end
+
+  def validate_taste_site_profile(path)
+    raw = File.read(path, encoding: "UTF-8")
+    scan_raw_text(raw)
+    profile = YAML.safe_load(raw, permitted_classes: [], aliases: false,
+                                  filename: path)
+    unless profile.is_a?(Hash)
+      error("invalid_taste_profile", "Taste site profile must be a YAML mapping",
+            path)
+      return
+    end
+    if profile["id"] != "pdfa"
+      error("invalid_taste_profile", "Taste site profile id must be 'pdfa'", path)
+    end
+    unless profile["schema_version"].to_s == "1"
+      error("invalid_taste_profile", "Taste site profile schema_version must be 1",
+            path)
+    end
+    outputs = Array(profile["outputs"])
+    %w[site-spa site-static].each do |kind|
+      unless outputs.include?(kind)
+        error("invalid_taste_profile",
+              "Taste site profile outputs must include '#{kind}'", path)
+      end
+    end
+    (FORBIDDEN_NAV_KEYS - %w[pages order]).each do |key|
+      next unless profile.key?(key)
+
+      error("invalid_taste_profile",
+            "Taste site profile must not declare '#{key}'", path)
+    end
+    check_taste_profile_references(profile, File.dirname(path))
+    compare_site_profile(profile)
+  end
+
+  def check_taste_profile_references(profile, data_dir)
+    refs = []
+    refs << profile.dig("brand", "logo", "file")
+    refs << profile.dig("metadata", "social", "image")
+    refs << profile.dig("theme", "profile")
+    refs << profile.dig("theme", "stylesheet")
+    refs << profile.dig("theme", "stylesheet_source")
+    %w[profiles page_profiles component_profiles].each do |section|
+      refs.concat(profile.fetch(section, {}).values)
+    end
+    base = File.realpath(data_dir)
+    refs.compact.each do |reference|
+      unless reference.is_a?(String)
+        error("invalid_taste_profile_reference",
+              "Taste site profile reference must be a string", data_dir)
+        next
+      end
+      problem = PathChecks.relative_path_problem(reference)
+      if problem
+        error("invalid_taste_profile_reference",
+              "Invalid taste profile reference '#{reference}': #{problem}",
+              data_dir)
+        next
+      end
+      expanded = File.expand_path(reference, base)
+      unless expanded.start_with?("#{base}#{File::SEPARATOR}") &&
+             File.file?(expanded)
+        error("missing_taste_profile_reference",
+              "Taste site profile reference '#{reference}' is missing",
+              data_dir)
+      end
+    end
+  end
+
+  def compare_site_profile(profile)
+    metadata = @data.dig("site", "metadata") || {}
+    checks = {
+      "title" => [metadata["title"], profile["title"]],
+      "description" => [metadata["description"], profile["description"]],
+      "site_name" => [metadata["site_name"], profile.dig("metadata", "site_name")],
+      "language" => [metadata["language"], profile["language"]],
+      "direction" => [metadata["direction"], profile["direction"]],
+      "keywords" => [Array(metadata["keywords"]), Array(profile.dig("metadata", "keywords"))],
+    }
+    checks.each do |field, (actual, expected)|
+      next if actual == expected
+
+      error("site_profile_mismatch",
+            "site.metadata.#{field} does not match the PDFA taste site profile",
+            "site.metadata.#{field}")
+    end
+    search = @data.dig("site", "search") || {}
+    expected_search = profile["search"] || {}
+    expected_search.each do |key, value|
+      next if search[key] == value
+
+      error("site_profile_mismatch",
+            "site.search.#{key} does not match the PDFA taste site profile",
+            "site.search.#{key}")
+    end
+    trailing = @data.dig("site", "routing_policy", "trailing_slash")
+    expected_trailing = profile.dig("route_defaults", "trailing_slash")
+    if !trailing.nil? && !expected_trailing.nil? && trailing != expected_trailing
+      error("site_profile_mismatch",
+            "site.routing_policy.trailing_slash does not match the PDFA taste " \
+            "site profile", "site.routing_policy")
+    end
+  end
+end
+
+# -- self-test: negative mutations must be detected -------------------------
+
+class SelfTest
+  def initialize(config_path)
+    @config_path = config_path
+    @failures = 0
+  end
+
+  def run
+    data = load_base
+    return 1 if data.nil?
+
+    base = validate(data, YAML.dump(data))
+    if base.any? { |d| d["severity"] == "error" }
+      puts "FAIL baseline configuration has errors:"
+      print_diagnostics(base)
+      return 1
+    end
+    puts "PASS baseline configuration is valid"
+
+    cases.each do |name, mutation, expected_code, raw_mode|
+      mutated = deep_dup(data)
+      raw_override = mutation.call(mutated)
+      raw = raw_override.is_a?(String) ? raw_override : YAML.dump(mutated)
+      diagnostics = validate(mutated, raw)
+      codes = diagnostics.select { |d| d["severity"] == "error" }
+                          .map { |d| d["code"] }
+      if codes.include?(expected_code)
+        puts "PASS #{name} -> #{expected_code}"
+      else
+        @failures += 1
+        puts "FAIL #{name}: expected #{expected_code}, got " \
+             "#{codes.empty? ? '(no errors)' : codes.join(', ')}"
+      end
+    end
+    puts @failures.zero? ? "selftest: all checks passed" :
+      "selftest: #{@failures} check(s) failed"
+    @failures.zero? ? 0 : 1
+  end
+
+  private
+
+  def load_base
+    YAML.safe_load(File.read(@config_path, encoding: "UTF-8"),
+                   permitted_classes: [], aliases: false,
+                   filename: @config_path)
+  rescue SystemCallError, Psych::Exception => e
+    warn "selftest: cannot load #{@config_path}: #{e.message}"
+    nil
+  end
+
+  def validate(data, raw)
+    validator = ConfigValidator.new(taste_dir: nil, check_taste: false)
+    validator.validate_data(data, raw)
+  end
+
+  def output(data, name)
+    data["outputs"].find { |output| output["name"] == name }
+  end
+
+  def cases
+    [
+      ["navigation list is rejected",
+       ->(d) { d["navigation"] = [{ "label" => "Home", "href" => "index.html" }] },
+       "forbidden_navigation_key"],
+      ["split field is rejected",
+       ->(d) { output(d, "site_spa")["sectionsplit"] = true },
+       "forbidden_split_field"],
+      ["unresolved view reference is rejected",
+       ->(d) { output(d, "site_static")["view"] = "missing-view" },
+       "unresolved_view"],
+      ["unsafe output destination is rejected",
+       ->(d) { output(d, "site_spa")["destination"] = "../escape" },
+       "invalid_destination"],
+      ["hardcoded commit SHA ref is rejected",
+       ->(d) { d["sources"].last["ref"] = "a" * 40 },
+       "hardcoded_sha"],
+      ["missing static output is rejected",
+       ->(d) { d["outputs"].reject! { |o| o["kind"] == "site-static" } },
+       "missing_required_output"],
+      ["executable option key is rejected",
+       ->(d) { output(d, "site_spa")["options"]["scripts"] = ["build.rb"] },
+       "forbidden_code_key"],
+      ["traversal in layout template is rejected",
+       ->(d) { d["layouts"].first["path_template"] = "../{slug}.html" },
+       "invalid_layout_path"],
+      ["duplicate view name is rejected",
+       ->(d) { d["views"] << deep_dup(d["views"].first) },
+       "duplicate_name"],
+      ["unknown layout token is rejected",
+       ->(d) { d["layouts"].first["path_template"] = "{bogus}.html" },
+       "unknown_path_token"],
+      ["navigation override is rejected",
+       ->(d) { d["site"]["nav_override"] = "nav.yml" },
+       "forbidden_navigation_key"],
+      ["credential value in credentials_ref is rejected",
+       ->(d) { d["sources"].last["credentials_ref"] = "ghp_" + "a" * 24 },
+       "invalid_credentials_ref"],
+      ["template/code marker in config is rejected",
+       ->(d) { "#{YAML.dump(d)}\n# <% ruby %>\n" },
+       "executable_content"],
+      ["profile traversal path is rejected",
+       lambda do |d|
+         profile = d["profiles"].find { |p| p["kind"] == "site" }
+         profile["options"]["file"] = "../outside.yaml"
+       end,
+       "invalid_profile_path"],
+      ["unsupported predicate field is rejected",
+       ->(d) { d["views"].first["query"]["predicates"] <<
+                 { "field" => "bogus", "operator" => "eq", "value" => "x" } },
+       "invalid_query_predicate"],
+      ["unknown top-level key is rejected",
+       ->(d) { d["custom"] = "value" },
+       "unknown_key"],
+      ["missing site profile reference is rejected",
+       ->(d) { d["site"]["metadata"].delete("site_profile") },
+       "missing_site_profile_reference"],
+      ["non-https source URL is rejected",
+       ->(d) { d["sources"].first["url"] = "http://example.org/repo.git" },
+       "invalid_source_url"],
+    ]
+  end
+end
+
+# -- CLI --------------------------------------------------------------------
+
+def print_diagnostics(diagnostics)
+  diagnostics.each do |d|
+    line = "#{d['severity'].upcase} #{d['code']}: #{d['message']}"
+    line += " [#{d['subject']}]" unless d["subject"].to_s.empty?
+    puts line
+  end
+  counts = diagnostics.group_by { |d| d["severity"] }.transform_values(&:length)
+  puts "summary: #{counts['error'].to_i} error(s), " \
+       "#{counts['warning'].to_i} warning(s), #{counts['info'].to_i} info(s)"
+end
+
+def parse_cli(args)
+  options = { command: args.shift || "validate", config: DEFAULT_CONFIG,
+              taste_dir: nil, taste_dir_explicit: false }
+  OptionParser.new do |parser|
+    parser.banner = "Usage: ruby scripts/validate-config " \
+                    "[validate|selftest] [--config PATH] [--taste-dir DIR]"
+    parser.on("--config PATH", "Configuration file (default: rendering.yml)") do |path|
+      options[:config] = File.expand_path(path)
+    end
+    parser.on("--taste-dir DIR",
+              "metanorma-taste checkout containing data/pdfa/site.yaml") do |dir|
+      options[:taste_dir] = File.expand_path(dir)
+      options[:taste_dir_explicit] = true
+    end
+  end.parse!(args)
+  options
+end
+
+def main(argv)
+  options = parse_cli(argv.dup)
+  case options[:command]
+  when "validate"
+    validator = ConfigValidator.new(
+      config_path: options[:config],
+      taste_dir: options[:taste_dir],
+      taste_dir_explicit: options[:taste_dir_explicit],
+    )
+    diagnostics = validator.validate_file
+    print_diagnostics(diagnostics)
+    validator.errors.empty? ? 0 : 1
+  when "selftest"
+    SelfTest.new(options[:config]).run
+  else
+    warn "Unknown command: #{options[:command]}"
+    1
+  end
+rescue OptionParser::ParseError => e
+  warn e.message
+  1
+end
+
+exit(main(ARGV)) if $PROGRAM_NAME == __FILE__
