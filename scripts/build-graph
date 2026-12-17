@@ -1,0 +1,252 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Build a deterministic PDFA collection graph from the PDFA document sources
+# and the spec-pdf-core spine. Standard library only; writes YAML or JSON.
+#
+# Usage:
+#   ruby scripts/build-graph --documents-root ../mn-samples-pdfa \
+#     --spine-root ~/src/pdf-association/spec-pdf-core \
+#     --format json --output /tmp/pdfa-graph.json
+
+require "yaml"
+require "json"
+require "digest"
+require "optparse"
+
+ROOT = File.expand_path("..", __dir__)
+
+options = {
+  documents_root: File.expand_path("../mn-samples-pdfa", ROOT),
+  spine_root: File.expand_path("../../pdf-association/spec-pdf-core", ROOT),
+  format: "yaml",
+  output: nil,
+}
+parser = OptionParser.new do |opts|
+  opts.banner = "Usage: build-graph [options]"
+  opts.on("--documents-root DIR", "PDFA documents repository root") do |v|
+    options[:documents_root] = File.expand_path(v)
+  end
+  opts.on("--spine-root DIR", "spec-pdf-core repository root") do |v|
+    options[:spine_root] = File.expand_path(v)
+  end
+  opts.on("--format FORMAT", "yaml or json") { |v| options[:format] = v }
+  opts.on("--output FILE", "Output file (stdout if omitted)") { |v| options[:output] = v }
+end
+parser.parse!
+
+DOCUMENTS_ROOT = options[:documents_root]
+SPINE_ROOT = options[:spine_root]
+
+def read_yaml(path)
+  return {} unless File.file?(path)
+
+  YAML.safe_load(File.read(path), aliases: true) || {}
+end
+
+def slug(text)
+  text.to_s.downcase.gsub(/[^a-z0-9]+/, "-").gsub(/\A-+/, "").gsub(/-+\z/, "")
+end
+
+def parse_adoc_header(path)
+  text = File.read(path)
+  title = nil
+  attrs = {}
+  text.lines.each do |line|
+    line = line.chomp
+    if title.nil? && line.start_with?("= ")
+      title = line.sub(/\A=\s+/, "").strip
+    elsif line =~ /\A:([A-Za-z0-9_-]+):\s*(.*)\z/
+      attrs[Regexp.last_match(1)] = Regexp.last_match(2).strip
+    end
+  end
+  { "title" => title, "attrs" => attrs }
+end
+
+def node(id:, kind:, title:, collection: "pdfa", metadata: {}, source_bindings: [],
+         variant: nil, identity: nil)
+  content = JSON.generate([id, kind, title, metadata])
+  {
+    "id" => id,
+    "kind" => kind,
+    "title" => title,
+    "identity" => {
+      "canonical" => identity || "urn:pdfa:collection:#{id}",
+      "aliases" => [],
+      "content_hash" => "sha256:#{Digest::SHA256.hexdigest(content)}",
+    },
+    "metadata" => { "collections" => [collection] }.merge(metadata),
+    "source_bindings" => source_bindings,
+    "variant" => variant || {
+      "edition" => "current",
+      "locale" => "en",
+      "language" => "en",
+      "script" => "Latn",
+      "direction" => "ltr",
+    },
+  }
+end
+
+def relation(type, from, to, order: nil, role: nil)
+  {
+    "type" => type,
+    "from" => from,
+    "to" => to,
+    "order" => order,
+    "role" => role,
+    "metadata" => {},
+  }.compact
+end
+
+nodes = []
+relations = []
+
+nodes << node(
+  id: "publication-pdfa",
+  kind: "publication",
+  title: "PDF Association Documents",
+  metadata: {
+    "title" => "PDF Association Documents",
+    "organization" => "PDF Association",
+  },
+  identity: "urn:pdfa:publication:pdfa",
+)
+nodes << node(
+  id: "edition-current",
+  kind: "edition",
+  title: "PDF Association Documents (current)",
+  metadata: { "edition" => "current", "collection" => "pdfa" },
+  identity: "urn:pdfa:edition:current",
+)
+relations << relation("contains", "publication-pdfa", "edition-current", order: 1, role: "spine")
+
+nodes << node(
+  id: "part-pdf-reference",
+  kind: "part",
+  title: "PDF Reference",
+  metadata: { "title" => "PDF Reference" },
+  identity: "urn:pdfa:part:pdf-reference",
+)
+nodes << node(
+  id: "part-pdfa-publications",
+  kind: "part",
+  title: "PDF Association Publications",
+  metadata: { "title" => "PDF Association Publications" },
+  identity: "urn:pdfa:part:pdfa-publications",
+)
+relations << relation("contains", "edition-current", "part-pdf-reference", order: 1, role: "spine")
+relations << relation("contains", "edition-current", "part-pdfa-publications", order: 2, role: "spine")
+
+spine_adoc = File.join(SPINE_ROOT, "sources/pdf-reference/pdf-reference.adoc")
+spine_header = File.file?(spine_adoc) ? parse_adoc_header(spine_adoc) : { "title" => "PDF Reference", "attrs" => {} }
+spine_title = spine_header["attrs"]["title-main-en"] || spine_header["title"] || "PDF Reference"
+doc_id = "document-pdf-reference"
+nodes << node(
+  id: doc_id,
+  kind: "document",
+  title: spine_title,
+  metadata: {
+    "docnumber" => spine_header["attrs"]["docidentifier"] || "PDF-REF",
+    "doctype" => spine_header["attrs"]["doctype"] || "specification",
+    "edition" => spine_header["attrs"]["edition"] || "1.0",
+    "source_root" => "spec-pdf-core",
+  },
+  source_bindings: [{
+    "adapter" => "directory-tree",
+    "path" => "sources/pdf-reference/pdf-reference.adoc",
+    "root" => SPINE_ROOT.to_s,
+  }],
+  identity: "urn:pdfa:document:pdf-reference",
+)
+relations << relation("contains", "part-pdf-reference", doc_id, order: 1, role: "spine")
+
+section_order = 0
+if File.file?(spine_adoc)
+  File.readlines(spine_adoc).each do |line|
+    next unless line =~ /\Ainclude::(sections\/[^\[]+)\.adoc\[/
+    rel = Regexp.last_match(1)
+    path = File.join(SPINE_ROOT, "sources/pdf-reference", "#{rel}.adoc")
+    next unless File.file?(path)
+
+    section_order += 1
+    header = parse_adoc_header(path)
+    file_title = header["title"] || File.basename(rel)
+    section_title = file_title.sub(/\A=+\s+/, "").strip
+    first_heading = File.readlines(path).find { |l| l =~ /\A=+\s+(.+)/ }
+    section_title = Regexp.last_match(1).strip if first_heading
+    kind = section_title =~ /\A(Appendix|Annex)\b/i ? "annex" : "section"
+    sid = "#{kind}-#{slug(rel)}"
+    nodes << node(
+      id: sid,
+      kind: kind,
+      title: section_title,
+      metadata: {
+        "anchor" => slug(rel),
+        "order" => section_order,
+        "source_section" => rel,
+      },
+      source_bindings: [{
+        "adapter" => "directory-tree",
+        "path" => "sources/pdf-reference/#{rel}.adoc",
+        "root" => SPINE_ROOT.to_s,
+      }],
+      identity: "urn:pdfa:spine:#{slug(rel)}",
+    )
+    relations << relation("contains", doc_id, sid, order: section_order, role: "spine")
+  end
+end
+
+manifest = read_yaml(File.join(DOCUMENTS_ROOT, "metanorma.yml"))
+files = Array(manifest.dig("metanorma", "source", "files"))
+files.each_with_index do |relative, index|
+  path = File.join(DOCUMENTS_ROOT, relative.to_s)
+  next unless File.file?(path)
+
+  header = parse_adoc_header(path)
+  attrs = header["attrs"]
+  title = attrs["title-main-en"] || header["title"] || attrs["docnumber"] || File.basename(File.dirname(relative.to_s))
+  docnum = attrs["docnumber"] || File.basename(File.dirname(relative.to_s))
+  dir = File.dirname(relative.to_s)
+  id = "document-#{slug(dir)}"
+  nodes << node(
+    id: id,
+    kind: "document",
+    title: title,
+    metadata: {
+      "docnumber" => docnum,
+      "doctype" => attrs["doctype"],
+      "edition" => attrs["edition"],
+      "revdate" => attrs["revdate"],
+      "source_root" => "pdfa-documents",
+      "order" => index + 1,
+    },
+    source_bindings: [{
+      "adapter" => "manifest",
+      "path" => relative.to_s,
+      "root" => DOCUMENTS_ROOT.to_s,
+    }],
+    identity: "urn:pdfa:document:#{slug(docnum)}",
+  )
+  relations << relation("contains", "part-pdfa-publications", id, order: index + 1, role: "spine")
+end
+
+graph = {
+  "schema_version" => "1",
+  "metadata" => {
+    "collection" => "pdfa",
+    "edition" => "current",
+    "title" => "PDF Association Documents",
+    "organization" => "PDF Association",
+    "generator" => "scripts/build-graph",
+  },
+  "nodes" => nodes,
+  "relations" => relations,
+}
+
+content = options[:format] == "json" ? JSON.pretty_generate(graph) : YAML.dump(graph)
+if options[:output]
+  File.write(File.expand_path(options[:output]), content)
+  warn "Wrote #{nodes.size} nodes and #{relations.size} relations to #{options[:output]}"
+else
+  puts content
+end

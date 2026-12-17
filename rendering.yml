@@ -1,0 +1,178 @@
+# PDF Association collection and site rendering configuration.
+#
+# Static, data-only configuration in the collection model's
+# RenderingConfiguration shape (metanorma-document). It selects source
+# repositories, the collection/edition query, named graph views, output
+# layouts, profiles, outputs and site settings. There is no navigation or
+# document-order list, no section-slicing setting, and no executable code:
+# routes, navigation, search, redirects and metadata are derived from the
+# collection graph and the PDFA taste site profile.
+#
+# Each source repository owns its own document manifest. References are
+# branch names, never commit SHAs. Credential references are symbolic:
+# the source adapter resolves them; no credential value belongs here.
+
+schema_version: "1"
+
+sources:
+  - name: pdfa-documents
+    adapter: manifest
+    url: https://github.com/metanorma/mn-samples-pdfa.git
+    ref: main
+    start_paths:
+      - sources
+    options:
+      manifest: metanorma.yml
+      role: members
+
+  - name: spec-pdf-core
+    adapter: manifest
+    url: https://github.com/pdf-association/spec-pdf-core.git
+    ref: main
+    credentials_ref: pdfa-spec-pdf-core
+    start_paths:
+      - sources/pdf-reference
+    options:
+      manifest: metanorma-pdfa.yml
+      role: spine
+      submodules: true
+
+collection: pdfa
+edition: current
+query:
+  kind: publication
+
+parameters:
+  - name: locale
+    default: en
+    type: string
+    description: Locale variant
+  - name: edition
+    default: current
+    type: string
+    description: Collection edition label
+
+views:
+  - name: site-pages
+    description: >-
+      Routable site entries at publication, edition, spine part, section,
+      annex and document grains.
+    query:
+      predicates:
+        - field: kind
+          operator: in
+          values: [publication, edition, part, section, annex, document]
+
+  - name: document-pages
+    description: >-
+      Document-view entries at publication and document grains.
+    query:
+      predicates:
+        - field: kind
+          operator: in
+          values: [publication, document]
+
+  - name: spine-sections
+    description: >-
+      Structural entries of the spec-pdf-core spine: edition, part,
+      section and annex nodes.
+    query:
+      predicates:
+        - field: kind
+          operator: in
+          values: [edition, part, section, annex]
+
+layouts:
+  - name: site-routes
+    strategy: one-entry-per-route
+    path_template: "{ancestor_path}/{slug}.html"
+
+  - name: site-static-files
+    strategy: one-entry-per-file
+    path_template: "{ancestor_path}/{slug}.html"
+
+  - name: whole-publication
+    strategy: single-publication
+    path_template: "{root}.pdf"
+
+profiles:
+  - name: pdfa-site
+    kind: site
+    version: "1"
+    source: metanorma-taste
+    options:
+      taste: pdfa
+      file: data/pdfa/site.yaml
+
+  - name: pdfa-theme
+    kind: theme
+    version: "1"
+    source: metanorma-taste
+    options:
+      taste: pdfa
+      file: data/pdfa/theme.yaml
+
+  - name: pdfa-pdf
+    kind: pdf
+    version: "1"
+    source: metanorma-taste
+    options:
+      taste: pdfa
+      file: data/pdfa/pdfa.xsl
+
+outputs:
+  - name: site_spa
+    kind: site-spa
+    view: site-pages
+    layout: site-routes
+    profile: pdfa-site
+    destination: _site
+    options:
+      runtime_contract: site-bundle/v1
+
+  - name: site_static
+    kind: site-static
+    view: site-pages
+    layout: site-static-files
+    profile: pdfa-site
+    destination: _site-static
+
+  - name: pdf
+    kind: pdf
+    view: site-pages
+    layout: whole-publication
+    profile: pdfa-pdf
+    destination: build/pdf
+
+site:
+  base_url: https://pdfa.org/
+  routing_policy:
+    html_extension_style: default
+    trailing_slash: false
+    case_sensitive: false
+    latest_segment: latest
+    prerelease_segment: latest-prerelease
+  metadata:
+    title: PDF Association Documents
+    description: >-
+      PDF Association documents including specifications, application notes,
+      technical notes and best practice guides for PDF technology.
+    site_name: PDF Association Documents
+    language: en
+    direction: ltr
+    keywords:
+      - PDF
+      - PDF Association
+      - specification
+      - application note
+      - technical note
+      - best practice guide
+    site_profile: pdfa-site
+  search:
+    enabled: true
+    placeholder: Search documents
+    shortcut: /
+    minimum_query_length: 2
+    no_results: No results found
+
+strict: true

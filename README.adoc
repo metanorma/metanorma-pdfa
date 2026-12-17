@@ -30,6 +30,49 @@ The `pdfa` document class is defined in the `metanorma-taste` gem, which is
 automatically installed when you install the `metanorma` gem.
 
 
+== Documentation site configuration
+
+The PDF Association documentation site is described by the static,
+data-only configuration in `rendering.yml`, using the collection and site
+rendering model of `metanorma-document`. There is no custom site build script
+in this repository.
+
+`rendering.yml` declares:
+
+* the `spec-pdf-core` spine source (`pdf-association/spec-pdf-core`,
+  manifest `metanorma-pdfa.yml`) and the PDF Association documents source
+  (`metanorma/mn-samples-pdfa`, manifest `metanorma.yml`), each addressed by
+  repository URL and branch ref; the spine's symbolic `credentials_ref` is
+  resolved by the source adapter and no credential value is stored here;
+* the `pdfa` collection, edition and query, named graph views for site pages,
+  document views and spine sections, and output layouts for SPA routes,
+  static files and a single-publication PDF;
+* the `site-spa`, `site-static` and `pdf` outputs, sharing the same site view
+  and path template for the two site outputs;
+* references to the data-only PDFA site, theme and PDF profiles in the
+  `metanorma-taste` package (`data/pdfa/site.yaml`, `theme.yaml`,
+  `pdfa.xsl`), with site metadata, routing and search settings mirroring the
+  site profile.
+
+Navigation, document order, routes, search, redirects and cross-document
+links are derived from the collection graph; `rendering.yml` contains no
+navigation or document-order lists, no section-splitting fields and no
+executable code.
+
+Validation uses only the Ruby standard library:
+
+[source,sh]
+----
+ruby scripts/validate-config validate
+ruby scripts/validate-config validate --taste-dir /path/to/metanorma-taste
+ruby scripts/validate-config selftest
+----
+
+See `docs/rendering-config.md` for the configuration fields, how the
+`metanorma-document` rendering model consumes the file, and the validation
+checks.
+
+
 == Types of documents
 
 The PDF Association publishes a variety of documents. Each type of document is
