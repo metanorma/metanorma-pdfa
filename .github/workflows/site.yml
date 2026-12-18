@@ -26,20 +26,20 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check PDF Reference access token
+      - name: Check metanorma org token
         id: guard
         env:
-          PDFA_SPEC_PDF_CORE_TOKEN: ${{ secrets.PDFA_SPEC_PDF_CORE_TOKEN }}
+          METANORMA_CI_PAT_TOKEN: ${{ secrets.METANORMA_CI_PAT_TOKEN }}
         run: |
-          if [ -z "$PDFA_SPEC_PDF_CORE_TOKEN" ]; then
+          if [ -z "$METANORMA_CI_PAT_TOKEN" ]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning title=PDFA_SPEC_PDF_CORE_TOKEN not configured::The metanorma/pdfa-spec-pdf-core checkout is skipped; configure the repository secret with read access to the four private metanorma forks (pdfa-spec-pdf-core, pdfa-pdf-core-art, pdfa-pdf-core-examples, pdfa-publication-info) and enable GitHub Pages to run the PDFA site build."
+            echo "::warning title=METANORMA_CI_PAT_TOKEN not available::The metanorma/pdfa-spec-pdf-core checkout is skipped; the shared metanorma org secret METANORMA_CI_PAT_TOKEN needs read access to the four private metanorma forks (pdfa-spec-pdf-core, pdfa-pdf-core-art, pdfa-pdf-core-examples, pdfa-publication-info) and GitHub Pages must be enabled to run the PDFA site build."
             {
               echo "### PDFA site build skipped"
               echo ""
-              echo "The \`PDFA_SPEC_PDF_CORE_TOKEN\` repository secret is not configured."
+              echo "The shared metanorma org secret \`METANORMA_CI_PAT_TOKEN\` is not available."
               echo "Owner actions:"
-              echo "- Configure the secret with read access to the private metanorma forks:"
+              echo "- Ensure \`METANORMA_CI_PAT_TOKEN\` has read access to the private metanorma forks:"
               echo "  \`metanorma/pdfa-spec-pdf-core\`, \`metanorma/pdfa-pdf-core-art\`,"
               echo "  \`metanorma/pdfa-pdf-core-examples\`, and \`metanorma/pdfa-publication-info\`."
               echo "- Enable GitHub Pages for this repository (deploys \`_site-static\`)."
@@ -63,7 +63,7 @@ jobs:
           repository: metanorma/pdfa-spec-pdf-core
           ref: main
           path: .site-deps/spec-pdf-core
-          token: ${{ secrets.PDFA_SPEC_PDF_CORE_TOKEN }}
+          token: ${{ secrets.METANORMA_CI_PAT_TOKEN }}
           submodules: recursive
           persist-credentials: false
 

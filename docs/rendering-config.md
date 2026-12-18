@@ -31,13 +31,14 @@ Each repository owns its own document list in its manifest; this repository
 does not duplicate that list. Sources are addressed by repository URL and a
 branch ref (`main`), never by a hardcoded commit SHA. The source adapter
 resolves `credentials_ref` symbolically; in the workflow the credential is
-supplied to the `spec-pdf-core` checkout step from the
-`PDFA_SPEC_PDF_CORE_TOKEN` secret. That token needs read access to the four
-private metanorma forks (`metanorma/pdfa-spec-pdf-core`, `metanorma/pdfa-pdf-core-art`,
-`metanorma/pdfa-pdf-core-examples`, `metanorma/pdfa-publication-info`); because the
-fork's `.gitmodules` still points at the `pdf-association` submodule URLs,
-the workflow rewrites them to the metanorma/pdfa-* forks with a `git config
-url...insteadOf` rule before the recursive checkout.
+supplied to the `spec-pdf-core` checkout step from the shared metanorma org
+secret `METANORMA_CI_PAT_TOKEN` (org-level, visibility all; no new per-repo
+secret is needed). That token has read access to the four private metanorma
+forks (`metanorma/pdfa-spec-pdf-core`, `metanorma/pdfa-pdf-core-art`,
+`metanorma/pdfa-pdf-core-examples`, `metanorma/pdfa-publication-info`);
+because the fork's `.gitmodules` still points at the `pdf-association`
+submodule URLs, the workflow rewrites them to the metanorma/pdfa-* forks with
+a `git config url...insteadOf` rule before the recursive checkout.
 
 Local checkouts are supplied as pipeline source root overrides (repeatable
 `--source-root NAME=DIR`, or the `source_roots` option of
