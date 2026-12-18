@@ -43,7 +43,9 @@ in this repository.
   manifest `metanorma-pdfa.yml`) and the PDF Association documents source
   (`metanorma/mn-samples-pdfa`, manifest `metanorma.yml`), each addressed by
   repository URL and branch ref; the spine's symbolic `credentials_ref` is
-  resolved by the source adapter and no credential value is stored here;
+  resolved by the source adapter and no credential value is stored here, and
+  its source `aliases` declare the published designation (`ISO 32000-2`) that
+  cross-document citations resolve to;
 * the `pdfa` collection, edition and query, named graph views for site pages,
   document views and spine sections, and output layouts for SPA routes,
   static files and a single-publication PDF;
@@ -68,9 +70,67 @@ ruby scripts/validate-config validate --taste-dir /path/to/metanorma-taste
 ruby scripts/validate-config selftest
 ----
 
-See `docs/rendering-config.md` for the configuration fields, how the
-`metanorma-document` rendering model consumes the file, and the validation
-checks.
+=== Building the site
+
+The site build is driven solely by `rendering.yml` through the
+`metanorma-document` collection pipeline. The committed configuration keeps
+the source repositories as URL and branch refs; local checkouts are supplied
+at build time as source root overrides (the pipeline refuses to read a
+missing source rather than guessing a local path):
+
+[source,sh]
+----
+bundle install
+bundle exec metanorma-document collection validate \
+  --config rendering.yml \
+  --source-root pdfa-documents=/path/to/mn-samples-pdfa \
+  --source-root spec-pdf-core=/path/to/spec-pdf-core
+bundle exec metanorma-document collection plan \
+  --config rendering.yml \
+  --source-root pdfa-documents=/path/to/mn-samples-pdfa \
+  --source-root spec-pdf-core=/path/to/spec-pdf-core
+bundle exec metanorma-document collection build \
+  --config rendering.yml \
+  --source-root pdfa-documents=/path/to/mn-samples-pdfa \
+  --source-root spec-pdf-core=/path/to/spec-pdf-core \
+  --compile --compile-dir build/compiled --destination-root .
+----
+
+`--compile` compiles each source document to presentation XML with the
+document's `:mn-document-class:` flavor (`pdfa` for these documents) and
+stages referenced images and attachments beside the compiled XML; the
+pipeline then builds both site outputs from the same `SiteModel`:
+
+* `_site/` — `site_spa`: the SPA bundle (`index.html`, `site-bundle.json`,
+  route data chunks, assets, sitemap, robots, 404, host fallback).
+* `_site-static/` — `site_static`: pre-rendered multipage HTML for the same
+  routes plus shared assets, sitemap, robots and 404.
+
+Compilation needs the document flavor and plugin gems declared in `Gemfile`
+(`metanorma`, `metanorma-ribose`, `metanorma-taste`,
+`metanorma-plugin-lutaml`) and the in-review `metanorma-document` collection
+pipeline (pinned to its branch until the next release). The `pdf` output
+declared in `rendering.yml` uses the single-publication layout and the
+`pdfa-pdf` profile; the collection pipeline currently serializes the two site
+outputs and reports `pdf` as skipped (warning `unsupported_output_kind`)
+rather than silently dropping it.
+
+The GitHub Actions workflow in `.github/workflows/site.yml` checks out both
+source repositories and builds the same outputs. Two owner actions are
+required before the workflow can run the full build:
+
+* configure the `PDFA_SPEC_PDF_CORE_TOKEN` repository secret with read access
+  to `pdf-association/spec-pdf-core` and its submodules (`pdf-core-art`,
+  `pdf-core-examples`);
+* enable GitHub Pages for the repository (the workflow deploys
+  `_site-static`).
+
+When the secret is not configured the workflow reports a warning and skips
+the build instead of failing on a missing credential. Local checkouts are
+never referenced by the committed configuration.
+
+See `docs/rendering-config.md` for the configuration fields, the pipeline
+commands and the validation checks.
 
 
 == Types of documents

@@ -28,9 +28,24 @@ Two source repositories are declared with the `manifest` adapter:
 
 Each repository owns its own document list in its manifest; this repository
 does not duplicate that list. Sources are addressed by repository URL and a
-branch ref (`main`), never by a hardcoded commit SHA. Local checkouts can be
-supplied through the adapter's `root` configuration instead of `url` when
-running the pipeline locally.
+branch ref (`main`), never by a hardcoded commit SHA. The source adapter
+resolves `credentials_ref` symbolically; in the workflow the credential is
+supplied to the `spec-pdf-core` checkout step from the
+`PDFA_SPEC_PDF_CORE_TOKEN` secret.
+
+Local checkouts are supplied as pipeline source root overrides (repeatable
+`--source-root NAME=DIR`, or the `source_roots` option of
+`Collection::Pipeline.load`); the configuration itself contains no machine
+paths. A source declared by URL with no override, and no local `root`, is
+reported as `source_root_missing` rather than silently read from the
+configuration directory.
+
+The spine source's `options.aliases` declares published citation aliases for
+its document (for example `ISO 32000-2`). Bibliography entries in other
+documents that identify the spine by that designation resolve to the spine's
+route instead of a local bibliography anchor; bibliography entries whose
+title or identifiers match another collection document resolve the same way
+in the reverse direction.
 
 ### Collection, edition and query
 
@@ -88,7 +103,11 @@ profile assets; nothing from it is duplicated here.
 
 The two site outputs share the same view and path template, so they serialize
 the same routes and content from the same site model; only the output kind
-and destination differ.
+and destination differ. The `pdf` output is declared with the
+`single-publication` layout and the `pdfa-pdf` profile; the collection
+pipeline currently supports the `site-spa` and `site-static` serializers and
+reports `pdf` as `skipped` with an `unsupported_output_kind` warning, so the
+declared output is never silently dropped.
 
 ### Site settings
 
@@ -99,22 +118,51 @@ present.
 
 ## How metanorma-document consumes the configuration
 
-A consumer using the `metanorma-document` collection model can:
+The `metanorma-document` collection pipeline runs the configuration end to
+end from one command:
+
+```sh
+bundle exec metanorma-document collection validate \
+  --config rendering.yml \
+  --source-root pdfa-documents=/path/to/mn-samples-pdfa \
+  --source-root spec-pdf-core=/path/to/spec-pdf-core
+
+bundle exec metanorma-document collection build \
+  --config rendering.yml \
+  --source-root pdfa-documents=/path/to/mn-samples-pdfa \
+  --source-root spec-pdf-core=/path/to/spec-pdf-core \
+  --compile --compile-dir build/compiled --destination-root .
+```
+
+The `plan` action resolves views, layouts, profiles, destinations and routes
+without writing files; `build` emits the declared outputs. With `--compile`,
+the pipeline's source compiler compiles each document node's AsciiDoc source
+(first bound from the manifest adapter) to presentation XML using the
+document's `:mn-document-class:` flavor, stages its referenced images and
+attachments, and parses the presentation XML into the payload model that the
+`SiteModel` serializers render. The compilation cache directory is reused
+unless `--force-compile` or `--no-compile-cache` is given.
+
+Internally the same steps are available as a library:
 
 1. Load the file through the typed model:
-   `Metanorma::Document::Collection::RenderingConfiguration.from_yaml(...)`.
-2. Validate it with `configuration.validate` (source adapters, view queries,
-   layout strategies/tokens, profile/output references, site routing policy
-   and redirects).
-3. Materialize each `sources` entry with its registered source adapter
-   (`SourceAdapter.for(source.adapter)`) and merge the resulting graphs.
+   `Metanorma::Document::Collection::RenderingConfiguration.from_yaml(...)`
+   (`ConfigurationLoader.load_file`).
+2. Materialize each `sources` entry with its registered source adapter
+   (`SourceAdapter.for(source.adapter)`) using the source root overrides,
+   and merge the resulting graphs.
+3. Compile source documents when requested
+   (`Metanorma::Document::Collection::SourceCompiler`) and supply the
+   payload models and roots to the pipeline.
 4. Select entries through the named `views` and resolve each output's
    `layout` and `profile`.
-5. Build the site model with `Metanorma::Document::SiteModel.build(graph:,
-   view:, layout:, site:, profile:, profiles:)`; both site serializers
-   (`SpaSerializer` and `StaticSerializer`) consume that same model. The PDF
-   output uses the `single-publication` layout and the `pdfa-pdf` profile.
-6. Emit each output to its declared `destination`.
+5. Build the site model with `Metanorma::Document::SiteModel.build`; both
+   site serializers (`SpaSerializer` and `StaticSerializer`) consume the same
+   model, including the taste site/theme profile data, routes, navigation,
+   search, redirects, sitemap, robots and 404.
+6. Emit each output to its declared `destination` (resolved under
+   `--destination-root` when given) and report the machine-readable summary
+   (`--report FILE`).
 
 The configuration is plain YAML data and can also be serialized to JSON by
 the same model; it contains no templates, scripts or expressions.
