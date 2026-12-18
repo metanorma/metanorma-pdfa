@@ -113,10 +113,9 @@ labels and profile assets; nothing from it is duplicated here.
 The two site outputs share the same view and path template, so they serialize
 the same routes and content from the same site model; only the output kind
 and destination differ. The `pdf` output is declared with the
-`single-publication` layout and the `pdfa-pdf` profile; the collection
-pipeline currently supports the `site-spa` and `site-static` serializers and
-reports `pdf` as `skipped` with an `unsupported_output_kind` warning, so the
-declared output is never silently dropped.
+`single-publication` layout and the `pdfa-pdf` profile and is supported by
+the collection pipeline alongside the `site-spa` and `site-static`
+serializers.
 
 ### Site settings
 
