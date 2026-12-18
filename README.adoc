@@ -131,6 +131,12 @@ reports a warning and skips the build instead of failing on a missing
 credential. Local checkouts are never referenced by the committed
 configuration.
 
+`scripts/build-graph` is a standalone standard-library helper retained for
+local inspection: it writes a deterministic collection graph YAML/JSON from
+local checkouts. It is not used by the collection pipeline build above (the
+pipeline materializes sources through its source adapters) and is not
+required for site builds.
+
 See `docs/rendering-config.md` for the configuration fields, the pipeline
 commands and the validation checks.
 
