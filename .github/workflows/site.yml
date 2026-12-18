@@ -8,12 +8,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
   build:
@@ -33,7 +27,7 @@ jobs:
         run: |
           if [ -z "$METANORMA_CI_PAT_TOKEN" ]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning title=METANORMA_CI_PAT_TOKEN not available::The metanorma/pdfa-spec-pdf-core checkout is skipped; the shared metanorma org secret METANORMA_CI_PAT_TOKEN needs read access to the four private metanorma forks (pdfa-spec-pdf-core, pdfa-pdf-core-art, pdfa-pdf-core-examples, pdfa-publication-info) and GitHub Pages must be enabled to run the PDFA site build."
+            echo "::warning title=METANORMA_CI_PAT_TOKEN not available::The metanorma/pdfa-spec-pdf-core checkout is skipped; the shared metanorma org secret METANORMA_CI_PAT_TOKEN needs read access to the four private metanorma forks (pdfa-spec-pdf-core, pdfa-pdf-core-art, pdfa-pdf-core-examples, pdfa-publication-info) to run the PDFA site build."
             {
               echo "### PDFA site build skipped"
               echo ""
@@ -42,7 +36,6 @@ jobs:
               echo "- Ensure \`METANORMA_CI_PAT_TOKEN\` has read access to the private metanorma forks:"
               echo "  \`metanorma/pdfa-spec-pdf-core\`, \`metanorma/pdfa-pdf-core-art\`,"
               echo "  \`metanorma/pdfa-pdf-core-examples\`, and \`metanorma/pdfa-publication-info\`."
-              echo "- Enable GitHub Pages for this repository (deploys \`_site-static\`)."
             } >> "$GITHUB_STEP_SUMMARY"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
@@ -108,27 +101,4 @@ jobs:
             _site-static
             build/site-build-report.json
 
-      - name: Configure Pages
-        if: steps.guard.outputs.ready == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/configure-pages@v5
 
-      - name: Upload Pages artifact
-        if: steps.guard.outputs.ready == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site-static
-
-  deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.build.outputs.ready == 'true'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
