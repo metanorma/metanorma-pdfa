@@ -39,7 +39,7 @@ in this repository.
 
 `rendering.yml` declares:
 
-* the `spec-pdf-core` spine source (`metanorma/spec-pdf-core`, the private
+* the `spec-pdf-core` spine source (`metanorma/pdfa-spec-pdf-core`, the private
   metanorma fork of `pdf-association/spec-pdf-core`; manifest
   `metanorma-pdfa.yml`) and the PDF Association documents source
   (`metanorma/mn-samples-pdfa`, manifest `metanorma.yml`), each addressed by
@@ -121,10 +121,10 @@ source repositories and builds the same outputs. Two owner actions are
 required before the workflow can run the full build:
 
 * configure the `PDFA_SPEC_PDF_CORE_TOKEN` repository secret with read access
-  to the four private metanorma forks `metanorma/spec-pdf-core`,
-  `metanorma/pdf-core-art`, `metanorma/pdf-core-examples`, and
-  `metanorma/publication-info` (the workflow rewrites the fork's submodule
-  URLs from `pdf-association/...` to `metanorma/...` before checkout);
+  to the four private metanorma forks `metanorma/pdfa-spec-pdf-core`,
+  `metanorma/pdfa-pdf-core-art`, `metanorma/pdfa-pdf-core-examples`, and
+  `metanorma/pdfa-publication-info` (the workflow rewrites the fork's submodule
+  URLs from `pdf-association/...` to `metanorma/pdfa-*` before checkout);
 * enable GitHub Pages for the repository (the workflow deploys
   `_site-static`).
 
