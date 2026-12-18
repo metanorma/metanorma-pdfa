@@ -174,6 +174,11 @@ Internally the same steps are available as a library:
 The configuration is plain YAML data and can also be serialized to JSON by
 the same model; it contains no templates, scripts or expressions.
 
+`scripts/build-graph` is a legacy/local helper retained for inspection only:
+it writes a deterministic collection graph YAML/JSON from local checkouts. The
+collection pipeline build above does not use it (sources are materialized
+through the source adapters), so it is not needed for builds.
+
 ## Validation
 
 `scripts/validate-config` is a standard-library Ruby validator with no
