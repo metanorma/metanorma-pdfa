@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "spec_helper"
+require "fileutils"
 require "metanorma"
 require "tmpdir"
 
@@ -11,9 +12,11 @@ RSpec.describe "PDFA compilation" do
 
   it "compiles a pdfa document through the standalone package" do
     Dir.mktmpdir("pdfa-compile") do |dir|
+      source = File.join(dir, "document.adoc")
+      FileUtils.cp(fixture, source)
       compile = Metanorma::Compile.new
       compile.compile(
-        fixture,
+        source,
         type: "pdfa",
         extension_keys: [:presentation],
         agree_to_terms: true,
