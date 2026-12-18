@@ -36,6 +36,10 @@ sources:
       manifest: metanorma-pdfa.yml
       role: spine
       submodules: true
+      # Citation aliases for the spine document: references to its published
+      # designation resolve to the spine's routes across the collection.
+      aliases:
+        - ISO 32000-2
 
 collection: pdfa
 edition: current
