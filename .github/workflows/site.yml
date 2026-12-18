@@ -33,15 +33,15 @@ jobs:
         run: |
           if [ -z "$PDFA_SPEC_PDF_CORE_TOKEN" ]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::warning title=PDFA_SPEC_PDF_CORE_TOKEN not configured::The metanorma/spec-pdf-core checkout is skipped; configure the repository secret with read access to the four private metanorma forks (spec-pdf-core, pdf-core-art, pdf-core-examples, publication-info) and enable GitHub Pages to run the PDFA site build."
+            echo "::warning title=PDFA_SPEC_PDF_CORE_TOKEN not configured::The metanorma/pdfa-spec-pdf-core checkout is skipped; configure the repository secret with read access to the four private metanorma forks (pdfa-spec-pdf-core, pdfa-pdf-core-art, pdfa-pdf-core-examples, pdfa-publication-info) and enable GitHub Pages to run the PDFA site build."
             {
               echo "### PDFA site build skipped"
               echo ""
               echo "The \`PDFA_SPEC_PDF_CORE_TOKEN\` repository secret is not configured."
               echo "Owner actions:"
               echo "- Configure the secret with read access to the private metanorma forks:"
-              echo "  \`metanorma/spec-pdf-core\`, \`metanorma/pdf-core-art\`,"
-              echo "  \`metanorma/pdf-core-examples\`, and \`metanorma/publication-info\`."
+              echo "  \`metanorma/pdfa-spec-pdf-core\`, \`metanorma/pdfa-pdf-core-art\`,"
+              echo "  \`metanorma/pdfa-pdf-core-examples\`, and \`metanorma/pdfa-publication-info\`."
               echo "- Enable GitHub Pages for this repository (deploys \`_site-static\`)."
             } >> "$GITHUB_STEP_SUMMARY"
           else
@@ -54,13 +54,13 @@ jobs:
       - name: Rewrite PDF Reference submodule URLs to the metanorma forks
         if: steps.guard.outputs.ready == 'true'
         run: |
-          git config --global url."https://github.com/metanorma/".insteadOf "https://github.com/pdf-association/"
+          git config --global url."https://github.com/metanorma/pdfa-".insteadOf "https://github.com/pdf-association/"
 
       - name: Checkout PDF Reference spine
         if: steps.guard.outputs.ready == 'true'
         uses: actions/checkout@v4
         with:
-          repository: metanorma/spec-pdf-core
+          repository: metanorma/pdfa-spec-pdf-core
           ref: main
           path: .site-deps/spec-pdf-core
           token: ${{ secrets.PDFA_SPEC_PDF_CORE_TOKEN }}

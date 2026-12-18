@@ -18,7 +18,7 @@ taste site profile by the model pipeline.
 Two source repositories are declared with the `manifest` adapter:
 
 * `spec-pdf-core` — the PDF Reference spine
-  (`metanorma/spec-pdf-core`, the private metanorma fork of
+  (`metanorma/pdfa-spec-pdf-core`, the private metanorma fork of
   `pdf-association/spec-pdf-core`; manifest `metanorma-pdfa.yml`,
   `options.role: spine`). It is a private repository, so the source declares
   a symbolic `credentials_ref` (`pdfa-spec-pdf-core`); the source adapter
@@ -33,10 +33,10 @@ branch ref (`main`), never by a hardcoded commit SHA. The source adapter
 resolves `credentials_ref` symbolically; in the workflow the credential is
 supplied to the `spec-pdf-core` checkout step from the
 `PDFA_SPEC_PDF_CORE_TOKEN` secret. That token needs read access to the four
-private metanorma forks (`metanorma/spec-pdf-core`, `metanorma/pdf-core-art`,
-`metanorma/pdf-core-examples`, `metanorma/publication-info`); because the
+private metanorma forks (`metanorma/pdfa-spec-pdf-core`, `metanorma/pdfa-pdf-core-art`,
+`metanorma/pdfa-pdf-core-examples`, `metanorma/pdfa-publication-info`); because the
 fork's `.gitmodules` still points at the `pdf-association` submodule URLs,
-the workflow rewrites them to the metanorma forks with a `git config
+the workflow rewrites them to the metanorma/pdfa-* forks with a `git config
 url...insteadOf` rule before the recursive checkout.
 
 Local checkouts are supplied as pipeline source root overrides (repeatable
