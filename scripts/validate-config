@@ -7,7 +7,7 @@
 # has no dependency on unreleased library code. The validator checks the
 # static configuration shape defined by the collection rendering model,
 # reference integrity, path safety, the data-only/no-code contract and (when
-# a metanorma-taste checkout is available) the PDFA taste site profile that
+# a metanorma-pdfa checkout is available) the PDFA taste site profile that
 # the configuration references.
 #
 # Usage:
@@ -1182,7 +1182,8 @@ class ConfigValidator
            site_profile.dig("options", "taste") == "pdfa" &&
            site_profile.dig("options", "file") == "data/pdfa/site.yaml"
       error("invalid_site_profile",
-            "Site profile must reference metanorma-taste data/pdfa/site.yaml",
+            "Site profile must reference the PDFA taste package's " \
+            "data/pdfa/site.yaml",
             "profile:#{site_profile['name']}")
     end
   end
@@ -1258,10 +1259,15 @@ class ConfigValidator
     candidate = @taste_dir || ENV["PDFA_TASTE_DIR"]
     candidate = File.expand_path(candidate) if candidate
     if candidate.nil?
-      sibling = File.expand_path("../metanorma-taste", ROOT)
-      if File.directory?(sibling) &&
-         File.file?(File.join(sibling, "data/pdfa/site.yaml"))
+      # The PDFA taste data is owned by the metanorma-pdfa package
+      # (data/pdfa/); metanorma-taste is checked as a legacy fallback.
+      %w[../metanorma-pdfa ../metanorma-taste].each do |relative|
+        sibling = File.expand_path(relative, ROOT)
+        next unless File.directory?(sibling) &&
+                    File.file?(File.join(sibling, "data/pdfa/site.yaml"))
+
         candidate = sibling
+        break
       end
     end
     [candidate, explicit]
@@ -1271,7 +1277,7 @@ class ConfigValidator
     dir, explicit = taste_directory
     if dir.nil?
       info("taste_profile_unchecked",
-           "No metanorma-taste checkout found; profile path references were " \
+           "No metanorma-pdfa checkout found; profile path references were " \
            "validated syntactically only (use --taste-dir to verify files)")
       return
     end
@@ -1579,7 +1585,7 @@ def parse_cli(args)
       options[:config] = File.expand_path(path)
     end
     parser.on("--taste-dir DIR",
-              "metanorma-taste checkout containing data/pdfa/site.yaml") do |dir|
+              "metanorma-pdfa checkout containing data/pdfa/site.yaml") do |dir|
       options[:taste_dir] = File.expand_path(dir)
       options[:taste_dir_explicit] = true
     end

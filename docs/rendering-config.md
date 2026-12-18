@@ -87,8 +87,10 @@ There are no section-splitting settings; output boundaries are layout data.
 
 ### Profiles
 
-Profiles reference the data-only PDFA taste package (`metanorma-taste`) by
-package name, taste and package-relative file:
+Profiles reference the data-only PDFA taste package through the profile
+resolver's taste-package source (`metanorma-taste`) by taste and
+package-relative file; the PDFA taste data itself is owned by the
+`metanorma-pdfa` gem at `data/pdfa/`:
 
 * `pdfa-site` — `data/pdfa/site.yaml` (kind `site`).
 * `pdfa-theme` — `data/pdfa/theme.yaml` (kind `theme`).
@@ -96,8 +98,8 @@ package name, taste and package-relative file:
 
 `site.metadata.site_profile` binds the `pdfa-site` profile to the site
 settings, whose metadata, search and routing defaults mirror that profile.
-The taste package remains the owner of brand, palette, typography, labels and
-profile assets; nothing from it is duplicated here.
+The `metanorma-pdfa` package remains the owner of brand, palette, typography,
+labels and profile assets; nothing from it is duplicated here.
 
 ### Outputs
 
@@ -186,7 +188,7 @@ dependency on unreleased gems or the network:
 
 ```sh
 ruby scripts/validate-config validate
-ruby scripts/validate-config validate --taste-dir /path/to/metanorma-taste
+ruby scripts/validate-config validate --taste-dir /path/to/metanorma-pdfa
 ruby scripts/validate-config selftest
 ```
 
@@ -204,8 +206,8 @@ ruby scripts/validate-config selftest
   hardcoded commit SHAs;
 * required PDFA outputs (`site-spa`, `site-static`, `pdf`), shared site view
   and path template, the `pdfa-site` profile reference, and consistency with
-  the PDFA taste site profile when a `metanorma-taste` checkout is available
-  (`--taste-dir`, `PDFA_TASTE_DIR`, or a sibling `../metanorma-taste`
+  the PDFA taste site profile when a `metanorma-pdfa` checkout is available
+  (`--taste-dir`, `PDFA_TASTE_DIR`, or a sibling `../metanorma-pdfa`
   checkout). In that case the profile file must exist inside the taste
   package (no symlink escape), declare `id: pdfa` with both site outputs,
   resolve all of its file references, and agree with the site metadata and

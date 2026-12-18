@@ -1,0 +1,24 @@
+= PDF Association test document
+:docnumber: 1
+:edition: 1
+:revdate: 2025-01-01
+:copyright-year: 2025
+:language: en
+:title-main-en: PDF Association test document
+:committee: PDF Technical Working Group
+:committee-type: technical
+:mn-document-class: pdfa
+:mn-output-extensions: xml,html,pdf
+:doctype: application-note
+:status: published
+:docidentifier: PDFa AN 001:2025 (1.0.0)
+:local-cache-only:
+
+== Foreword
+
+This document is a minimal PDF Association document used to verify that the
+`pdfa` document class compiles through the standalone `metanorma-pdfa` gem.
+
+== Scope
+
+This document specifies nothing; it exists only as a compilation fixture.
