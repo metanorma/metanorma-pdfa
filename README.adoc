@@ -1,4 +1,4 @@
-= Metanorma taste for PDF Association
+= Metanorma flavor for PDF Association
 
 == Purpose
 
