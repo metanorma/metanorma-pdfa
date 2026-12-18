@@ -108,12 +108,11 @@ pipeline then builds both site outputs from the same `SiteModel`:
 
 Compilation needs the document flavor and plugin gems declared in `Gemfile`
 (`metanorma`, `metanorma-ribose`, `metanorma-taste`,
-`metanorma-plugin-lutaml`) and the in-review `metanorma-document` collection
-pipeline (pinned to its branch until the next release). The `pdf` output
-declared in `rendering.yml` uses the single-publication layout and the
-`pdfa-pdf` profile; the collection pipeline currently serializes the two site
-outputs and reports `pdf` as skipped (warning `unsupported_output_kind`)
-rather than silently dropping it.
+`metanorma-plugin-lutaml`) and `metanorma-document` 0.5.42 or later for the
+collection pipeline. The `pdf` output declared in `rendering.yml` uses the
+single-publication layout and the `pdfa-pdf` profile; the collection pipeline
+serializes the two site outputs and the declared PDF output from the same
+`SiteModel`.
 
 The GitHub Actions workflow in `.github/workflows/site.yml` checks out both
 source repositories and builds the same outputs. It uses the shared
