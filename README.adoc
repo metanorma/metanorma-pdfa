@@ -123,10 +123,10 @@ private metanorma forks `metanorma/pdfa-spec-pdf-core`,
 `metanorma/pdfa-publication-info` (the workflow rewrites the fork's submodule
 URLs from `pdf-association/...` to `metanorma/pdfa-*` before checkout).
 
-Owner action: enable GitHub Pages for this repository (the workflow deploys
-`_site-static`). When `METANORMA_CI_PAT_TOKEN` is not available the workflow
-reports a warning and skips the build instead of failing on a missing
-credential. Local checkouts are never referenced by the committed
+GitHub Pages is enabled for this repository; pushes to `main` build and
+deploy `_site-static`. When `METANORMA_CI_PAT_TOKEN` is not available the
+workflow reports a warning and skips the build instead of failing on a
+missing credential. Local checkouts are never referenced by the committed
 configuration.
 
 `scripts/build-graph` is a standalone standard-library helper retained for
