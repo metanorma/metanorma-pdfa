@@ -99,6 +99,10 @@ layouts:
     strategy: single-publication
     path_template: "{root}.pdf"
 
+# `source: metanorma-taste` is the profile resolver's taste-package
+# source: it resolves `options.taste` through the registered taste
+# directory (TasteRegister). The PDFA taste data is owned by the
+# metanorma-pdfa gem (data/pdfa/).
 profiles:
   - name: pdfa-site
     kind: site

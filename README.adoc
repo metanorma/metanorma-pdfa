@@ -22,12 +22,11 @@ Its specifications co-published with ISO include the ISO 32000 series (PDF), ISO
 
 == Implementation details
 
-The `pdfa` document class of Metanorma is implemented as a Metanorma Taste,
-which is a set of customizations to Metanorma that implement the PDF Association's
-publishing requirements.
-
-The `pdfa` document class is defined in the `metanorma-taste` gem, which is
-automatically installed when you install the `metanorma` gem.
+The `pdfa` document class of Metanorma is implemented as a standalone,
+data-only Metanorma flavor package in the `metanorma-pdfa` gem, built on the
+`ribose` base flavor. Its taste configuration and assets live in the gem's
+`data/pdfa` directory and are registered with `metanorma-taste` when the gem
+loads.
 
 
 == Documentation site configuration
@@ -53,7 +52,7 @@ in this repository.
 * the `site-spa`, `site-static` and `pdf` outputs, sharing the same site view
   and path template for the two site outputs;
 * references to the data-only PDFA site, theme and PDF profiles in the
-  `metanorma-taste` package (`data/pdfa/site.yaml`, `theme.yaml`,
+  `metanorma-pdfa` package (`data/pdfa/site.yaml`, `theme.yaml`,
   `pdfa.xsl`), with site metadata, routing and search settings mirroring the
   site profile.
 
@@ -67,7 +66,7 @@ Validation uses only the Ruby standard library:
 [source,sh]
 ----
 ruby scripts/validate-config validate
-ruby scripts/validate-config validate --taste-dir /path/to/metanorma-taste
+ruby scripts/validate-config validate --taste-dir /path/to/metanorma-pdfa
 ruby scripts/validate-config selftest
 ----
 
