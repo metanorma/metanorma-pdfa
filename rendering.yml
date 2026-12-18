@@ -27,7 +27,7 @@ sources:
 
   - name: spec-pdf-core
     adapter: manifest
-    url: https://github.com/pdf-association/spec-pdf-core.git
+    url: https://github.com/metanorma/spec-pdf-core.git
     ref: main
     credentials_ref: pdfa-spec-pdf-core
     start_paths:
