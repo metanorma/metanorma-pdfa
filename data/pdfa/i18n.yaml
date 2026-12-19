@@ -33,7 +33,7 @@ admonition:  # see https://github.com/metanorma/isodoc/issues/760
 
 clause_delimiter: ""
 abstract: Summary
-foreword: preface
+foreword: Preface
 clause: section # not capitalized
 formula: equation
 subclause: sub-section # used in Table of Examples and sub-section citations
