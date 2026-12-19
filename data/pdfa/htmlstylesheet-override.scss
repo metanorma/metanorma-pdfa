@@ -563,12 +563,13 @@ html[data-theme-profile="pdfa"] .site-topbar {
   z-index: 40;
   display: flex;
   align-items: center;
-  min-height: 4.25rem;
-  padding: 0 clamp(0.9rem, 2.5vw, 1.6rem);
-  background: var(--pdfa-topbar);
-  color: #ffffff;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 8px 26px rgba(13, 32, 43, 0.14);
+  min-height: 5rem;
+  padding: 0 clamp(0.9rem, 2.5vw, 1.8rem);
+  background: rgba(255, 255, 255, 0.97);
+  color: var(--pdfa-ink);
+  border-bottom: 1px solid var(--pdfa-border);
+  box-shadow: 0 4px 18px rgba(13, 32, 43, 0.07);
+  backdrop-filter: saturate(180%) blur(12px);
 }
 
 .site-header::after,
@@ -579,15 +580,15 @@ html[data-theme-profile="pdfa"] .site-topbar::after {
   right: 0;
   bottom: -1px;
   height: 3px;
-  background: var(--pdfa-stripe);
+  background: var(--pdfa-gold-bright);
 }
 
 .site-name,
 html[data-theme-profile="pdfa"] .site-topbar .site-brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.7rem;
-  color: #ffffff;
+  gap: 0.75rem;
+  color: var(--pdfa-ink);
   font-size: 1.04rem;
   font-weight: 750;
   letter-spacing: -0.015em;
@@ -596,35 +597,41 @@ html[data-theme-profile="pdfa"] .site-topbar .site-brand {
 
 .site-name:hover,
 html[data-theme-profile="pdfa"] .site-topbar .site-brand:hover {
-  color: #ffffff;
+  color: var(--pdfa-teal);
 }
 
-.site-logo {
-  display: none;
-}
-
-.site-name::before,
+/* Use the real PDF Association logo; never draw a substitute mark. */
+.site-logo,
 html[data-theme-profile="pdfa"] .site-topbar .site-brand-mark {
-  content: "";
-  display: inline-block;
+  display: block;
   flex: none;
-  width: 1.7rem;
-  height: 1.7rem;
-  border-radius: 5px;
-  background: var(--pdfa-mark);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2);
+  width: 4.4rem;
+  height: 2.75rem;
+  border-radius: 0;
+  background: url("assets/pdfa-logo.svg") left center / contain no-repeat;
+  box-shadow: none;
+}
+
+.site-name::before {
+  display: none;
 }
 
 html[data-theme-profile="pdfa"] .site-topbar .site-brand-mark svg {
   display: none;
 }
 
-html[data-theme-profile="pdfa"] .site-topbar .site-brand-name {
-  color: #ffffff;
+/* The logo already carries the PDF Association wordmark. */
+.site-name {
+  font-size: 0;
 }
 
+html[data-theme-profile="pdfa"] .site-topbar .site-brand-text {
+  display: none;
+}
+
+html[data-theme-profile="pdfa"] .site-topbar .site-brand-name,
 html[data-theme-profile="pdfa"] .site-topbar .site-brand-subtitle {
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--pdfa-ink);
 }
 
 html[data-theme-profile="pdfa"] .site-topbar .topbar-left,
@@ -633,45 +640,45 @@ html[data-theme-profile="pdfa"] .site-topbar .topbar-right {
 }
 
 html[data-theme-profile="pdfa"] .site-topbar .icon-button {
-  color: rgba(255, 255, 255, 0.86);
+  color: var(--pdfa-muted);
   border-color: transparent;
 }
 
 html[data-theme-profile="pdfa"] .site-topbar .icon-button:hover {
-  background: rgba(255, 255, 255, 0.13);
-  color: #ffffff;
+  background: var(--pdfa-surface-alt);
+  color: var(--pdfa-ink);
 }
 
 html[data-theme-profile="pdfa"] .site-topbar .search-trigger {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.22);
-  color: #ffffff;
+  background: var(--pdfa-surface);
+  border-color: var(--pdfa-border);
+  color: var(--pdfa-text);
   border-radius: 10px;
 }
 
 html[data-theme-profile="pdfa"] .site-topbar .search-trigger:hover {
-  background: rgba(255, 255, 255, 0.2);
-  border-color: rgba(255, 255, 255, 0.36);
+  background: var(--pdfa-surface-alt);
+  border-color: var(--pdfa-border-strong);
 }
 
-html[data-theme-profile="pdfa"] .site-topbar .search-trigger-label,
-html[data-theme-profile="pdfa"] .site-topbar .search-trigger-key {
-  color: rgba(255, 255, 255, 0.88);
+html[data-theme-profile="pdfa"] .site-topbar .search-trigger-label {
+  color: var(--pdfa-text);
 }
 
 html[data-theme-profile="pdfa"] .site-topbar .search-trigger-key {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.2);
+  color: var(--pdfa-muted);
+  background: var(--pdfa-surface-alt);
+  border-color: var(--pdfa-border);
 }
 
 html[data-theme-profile="pdfa"] .site-topbar .variant-label {
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--pdfa-muted);
 }
 
 html[data-theme-profile="pdfa"] .site-topbar .variant-select {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.24);
-  color: #ffffff;
+  background: var(--pdfa-surface);
+  border-color: var(--pdfa-border);
+  color: var(--pdfa-text);
   border-radius: 9px;
 }
 
