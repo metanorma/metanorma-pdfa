@@ -137,6 +137,7 @@ outputs:
     destination: _site
     options:
       runtime_contract: site-bundle/v1
+      skip_aggregate_content: true
 
   - name: site_static
     kind: site-static
@@ -144,6 +145,8 @@ outputs:
     layout: site-static-files
     profile: pdfa-site
     destination: _site-static
+    options:
+      skip_aggregate_content: true
 
   - name: pdf
     kind: pdf
