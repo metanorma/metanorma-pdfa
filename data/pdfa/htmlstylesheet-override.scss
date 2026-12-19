@@ -473,3 +473,1333 @@ p.Biblio { /* hanging indent for bibliographic entries */
   margin-top: 0;
   margin-left: 5mm;
 }
+/* ============================================================
+   PDF Association — site chrome layer (SPA + static)
+   Next-generation PDFA document library style.
+   Scoped to the pdfa theme profile for the SPA runtime; the
+   .site-* static selectors are used by the multipage output.
+   ============================================================ */
+
+:root {
+  --pdfa-ink: #0d202b;
+  --pdfa-teal: #2f657d;
+  --pdfa-teal-bright: #4992b2;
+  --pdfa-red: #c63a49;
+  --pdfa-red-soft: #fbeef0;
+  --pdfa-gold: #806013;
+  --pdfa-gold-bright: #ca9831;
+  --pdfa-gold-soft: #fbf3df;
+  --pdfa-green: #6f7f49;
+  --pdfa-canvas: #f3f7f9;
+  --pdfa-surface: #ffffff;
+  --pdfa-surface-alt: #edf4f7;
+  --pdfa-border: #d5e2ea;
+  --pdfa-border-strong: #b9ccd8;
+  --pdfa-text: #21323e;
+  --pdfa-muted: #58707f;
+  --pdfa-radius: 14px;
+  --pdfa-shadow: 0 1px 2px rgba(13, 32, 43, 0.05),
+    0 14px 36px rgba(13, 32, 43, 0.08);
+  --pdfa-shadow-hover: 0 2px 4px rgba(13, 32, 43, 0.06),
+    0 18px 44px rgba(13, 32, 43, 0.13);
+  --pdfa-topbar: linear-gradient(118deg, #102a38 0%, #1d4d63 52%, #2f657d 100%);
+  --pdfa-footer: linear-gradient(118deg, #102a38 0%, #1a4356 100%);
+  --pdfa-stripe: linear-gradient(
+    90deg,
+    var(--pdfa-red) 0 22%,
+    #8b985b 22% 44%,
+    var(--pdfa-teal-bright) 44% 70%,
+    var(--pdfa-gold-bright) 70% 100%
+  );
+  --pdfa-mark:
+    linear-gradient(var(--pdfa-gold-bright), var(--pdfa-gold-bright))
+      100% 0 / 42% 31% no-repeat,
+    linear-gradient(#8b985b, #8b985b) 0 34% / 42% 31% no-repeat,
+    linear-gradient(var(--pdfa-teal-bright), var(--pdfa-teal-bright))
+      100% 69% / 42% 31% no-repeat,
+    linear-gradient(var(--pdfa-red), var(--pdfa-red)) 0 69% / 42% 31% no-repeat;
+}
+
+html[data-theme-profile="pdfa"][data-theme="dark"] {
+  --pdfa-ink: #f0f6f9;
+  --pdfa-teal: #79b8d1;
+  --pdfa-teal-bright: #8bc8df;
+  --pdfa-red: #ef7a85;
+  --pdfa-red-soft: rgba(239, 122, 133, 0.14);
+  --pdfa-gold: #deb34e;
+  --pdfa-gold-soft: rgba(222, 179, 78, 0.14);
+  --pdfa-green: #a3b47c;
+  --pdfa-canvas: #0a151c;
+  --pdfa-surface: #10222d;
+  --pdfa-surface-alt: #16303e;
+  --pdfa-border: #233d4c;
+  --pdfa-border-strong: #34566a;
+  --pdfa-text: #d7e5ec;
+  --pdfa-muted: #9bb0bc;
+  --pdfa-shadow: 0 1px 2px rgba(0, 0, 0, 0.35),
+    0 16px 40px rgba(0, 0, 0, 0.4);
+  --pdfa-shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.4),
+    0 20px 50px rgba(0, 0, 0, 0.55);
+  --pdfa-topbar: linear-gradient(118deg, #07141b 0%, #0f2c3a 55%, #173f52 100%);
+  --pdfa-footer: linear-gradient(118deg, #07141b 0%, #0e2937 100%);
+}
+
+/* Shared page surfaces */
+body {
+  background: var(--pdfa-canvas);
+  color: var(--pdfa-text);
+}
+
+html[data-theme-profile="pdfa"] .site-shell {
+  background: var(--pdfa-canvas);
+}
+
+/* ---------- Top bar / header ---------- */
+
+.site-header,
+html[data-theme-profile="pdfa"] .site-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  min-height: 4.25rem;
+  padding: 0 clamp(0.9rem, 2.5vw, 1.6rem);
+  background: var(--pdfa-topbar);
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 26px rgba(13, 32, 43, 0.14);
+}
+
+.site-header::after,
+html[data-theme-profile="pdfa"] .site-topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: var(--pdfa-stripe);
+}
+
+.site-name,
+html[data-theme-profile="pdfa"] .site-topbar .site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: #ffffff;
+  font-size: 1.04rem;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+}
+
+.site-name:hover,
+html[data-theme-profile="pdfa"] .site-topbar .site-brand:hover {
+  color: #ffffff;
+}
+
+.site-logo {
+  display: none;
+}
+
+.site-name::before,
+html[data-theme-profile="pdfa"] .site-topbar .site-brand-mark {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 5px;
+  background: var(--pdfa-mark);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+html[data-theme-profile="pdfa"] .site-topbar .site-brand-mark svg {
+  display: none;
+}
+
+html[data-theme-profile="pdfa"] .site-topbar .site-brand-name {
+  color: #ffffff;
+}
+
+html[data-theme-profile="pdfa"] .site-topbar .site-brand-subtitle {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+html[data-theme-profile="pdfa"] .site-topbar .topbar-left,
+html[data-theme-profile="pdfa"] .site-topbar .topbar-right {
+  gap: 0.55rem;
+}
+
+html[data-theme-profile="pdfa"] .site-topbar .icon-button {
+  color: rgba(255, 255, 255, 0.86);
+  border-color: transparent;
+}
+
+html[data-theme-profile="pdfa"] .site-topbar .icon-button:hover {
+  background: rgba(255, 255, 255, 0.13);
+  color: #ffffff;
+}
+
+html[data-theme-profile="pdfa"] .site-topbar .search-trigger {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  border-radius: 10px;
+}
+
+html[data-theme-profile="pdfa"] .site-topbar .search-trigger:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+html[data-theme-profile="pdfa"] .site-topbar .search-trigger-label,
+html[data-theme-profile="pdfa"] .site-topbar .search-trigger-key {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+html[data-theme-profile="pdfa"] .site-topbar .search-trigger-key {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+html[data-theme-profile="pdfa"] .site-topbar .variant-label {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+html[data-theme-profile="pdfa"] .site-topbar .variant-select {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  border-radius: 9px;
+}
+
+html[data-theme-profile="pdfa"] .site-topbar .variant-select option {
+  color: #141f27;
+  background: #ffffff;
+}
+
+html[data-theme-profile="pdfa"] .site-topbar .icon {
+  color: inherit;
+  stroke: currentColor;
+}
+
+/* ---------- Sidebar / static navigation ---------- */
+
+html[data-theme-profile="pdfa"] .site-sidebar {
+  background: linear-gradient(180deg, #f8fbfc 0%, #eef5f8 100%);
+  border-right: 1px solid var(--pdfa-border);
+}
+
+html[data-theme-profile="pdfa"][data-theme="dark"] .site-sidebar {
+  background: linear-gradient(180deg, #0c1b24 0%, #10242f 100%);
+}
+
+html[data-theme-profile="pdfa"] .sidebar-header {
+  border-bottom: 1px solid var(--pdfa-border);
+}
+
+html[data-theme-profile="pdfa"] .sidebar-eyebrow {
+  color: var(--pdfa-gold);
+  font-family: "Source Code Pro", ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+}
+
+html[data-theme-profile="pdfa"] .nav-tree {
+  border-left: 1px solid var(--pdfa-border);
+}
+
+html[data-theme-profile="pdfa"] .nav-link {
+  border-radius: 8px;
+  color: var(--pdfa-text);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+html[data-theme-profile="pdfa"] .nav-link:hover {
+  background: var(--pdfa-surface-alt);
+  color: var(--pdfa-teal);
+}
+
+html[data-theme-profile="pdfa"] .nav-item.is-current > .nav-row .nav-link,
+html[data-theme-profile="pdfa"] .nav-link[aria-current="page"] {
+  background: var(--pdfa-surface);
+  color: var(--pdfa-teal);
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--pdfa-red);
+}
+
+html[data-theme-profile="pdfa"] .nav-kind {
+  color: var(--pdfa-gold);
+  font-family: "Source Code Pro", ui-monospace, monospace;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+}
+
+html[data-theme-profile="pdfa"] .nav-toggle,
+html[data-theme-profile="pdfa"] .sidebar-close {
+  color: var(--pdfa-muted);
+}
+
+/* Static sidebar */
+.site-nav {
+  background: var(--pdfa-surface);
+  border: 1px solid var(--pdfa-border);
+  border-radius: var(--pdfa-radius);
+  box-shadow: 0 1px 2px rgba(13, 32, 43, 0.04);
+  padding: 0.8rem;
+  font-size: 0.875rem;
+}
+
+.site-nav ul {
+  list-style: none;
+  margin: 0;
+  padding-left: 0.85rem;
+}
+
+.site-nav > ul {
+  padding-left: 0;
+}
+
+.site-nav > ul > li > ul {
+  border-left: 1px solid var(--pdfa-border);
+}
+
+.site-nav li {
+  margin: 0.12rem 0;
+}
+
+.site-nav a {
+  display: block;
+  padding: 0.35rem 0.55rem;
+  border-radius: 8px;
+  color: var(--pdfa-text);
+  line-height: 1.35;
+  text-decoration: none;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.site-nav a:hover {
+  background: var(--pdfa-surface-alt);
+  color: var(--pdfa-teal);
+}
+
+.site-nav a[aria-current="page"] {
+  background: var(--pdfa-surface-alt);
+  color: var(--pdfa-teal);
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--pdfa-red);
+}
+
+/* ---------- Breadcrumbs and reading chrome ---------- */
+
+html[data-theme-profile="pdfa"] .breadcrumb-item,
+html[data-theme-profile="pdfa"] .breadcrumb-current,
+html[data-theme-profile="pdfa"] .breadcrumb-link,
+.breadcrumb ol,
+.breadcrumb a {
+  font-size: 0.8rem;
+}
+
+html[data-theme-profile="pdfa"] .breadcrumb-link,
+.breadcrumb a {
+  color: var(--pdfa-muted);
+  text-decoration: none;
+}
+
+html[data-theme-profile="pdfa"] .breadcrumb-link:hover,
+.breadcrumb a:hover {
+  color: var(--pdfa-teal);
+  text-decoration: underline;
+}
+
+html[data-theme-profile="pdfa"] .breadcrumb-current,
+.breadcrumb li {
+  color: var(--pdfa-text);
+}
+
+html[data-theme-profile="pdfa"] .site-main {
+  padding-top: 0.25rem;
+}
+
+/* ---------- Article cards ---------- */
+
+html[data-theme-profile="pdfa"] .site-entry,
+.site-entry {
+  background: var(--pdfa-surface);
+  border: 1px solid var(--pdfa-border);
+  border-top: 3px solid var(--pdfa-teal);
+  border-radius: 16px;
+  box-shadow: var(--pdfa-shadow);
+  padding: clamp(1.25rem, 3vw, 2.4rem);
+}
+
+.entry-header {
+  gap: 0.5rem;
+}
+
+html[data-theme-profile="pdfa"] .entry-kind,
+.entry-kind {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  background: var(--pdfa-surface-alt);
+  color: var(--pdfa-teal);
+  font-family: "Source Code Pro", ui-monospace, monospace;
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+html[data-theme-profile="pdfa"] .entry-title,
+.entry-title {
+  margin: 0 0 0.85rem;
+  color: var(--pdfa-ink);
+  font-size: clamp(1.65rem, 2.8vw, 2.3rem);
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.028em;
+}
+
+html[data-theme-profile="pdfa"] .entry-links-title,
+.entry-links-title {
+  color: var(--pdfa-gold);
+  font-family: "Source Code Pro", ui-monospace, monospace;
+  font-size: 0.69rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+html[data-theme-profile="pdfa"] .entry-links,
+.entry-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.7rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+html[data-theme-profile="pdfa"] .entry-links li,
+.entry-links li {
+  margin: 0;
+}
+
+html[data-theme-profile="pdfa"] .entry-link,
+html:not([data-site-runtime]) .entry-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: var(--pdfa-surface);
+  border: 1px solid var(--pdfa-border);
+  border-radius: 11px;
+  color: var(--pdfa-ink);
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgba(13, 32, 43, 0.04);
+  transition: border-color 0.15s ease, background-color 0.15s ease,
+    box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+html[data-theme-profile="pdfa"] .entry-link:hover,
+html:not([data-site-runtime]) .entry-links a:hover {
+  border-color: var(--pdfa-teal);
+  background: var(--pdfa-surface-alt);
+  box-shadow: var(--pdfa-shadow-hover);
+  transform: translateY(-1px);
+}
+
+html[data-theme-profile="pdfa"] .entry-link-type,
+html:not([data-site-runtime]) .entry-links a::before {
+  color: var(--pdfa-gold);
+  font-family: "Source Code Pro", ui-monospace, monospace;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+html[data-theme-profile="pdfa"] .entry-link-title,
+html:not([data-site-runtime]) .entry-links a {
+  color: var(--pdfa-ink);
+  font-size: 0.94rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+html[data-theme-profile="pdfa"] .entry-link-arrow,
+html:not([data-site-runtime]) .entry-links a::after {
+  color: var(--pdfa-teal);
+  font-size: 0.95rem;
+}
+
+html[data-theme-profile="pdfa"] .entry-link:hover .entry-link-title,
+html:not([data-site-runtime]) .entry-links a:hover {
+  color: var(--pdfa-teal);
+}
+
+html[data-theme-profile="pdfa"] .entry-link:hover .entry-link-arrow,
+html:not([data-site-runtime]) .entry-links a:hover::after {
+  color: var(--pdfa-red);
+}
+
+html[data-theme-profile="pdfa"] .entry-numbering,
+.entry-numbering {
+  background: var(--pdfa-gold-soft);
+  color: var(--pdfa-gold);
+  font-family: "Source Code Pro", ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 650;
+  padding: 0.16rem 0.5rem;
+  border-radius: 6px;
+}
+
+html[data-theme-profile="pdfa"] .entry-meta,
+.entry-meta {
+  color: var(--pdfa-muted);
+  font-family: "Source Code Pro", ui-monospace, monospace;
+  font-size: 0.72rem;
+}
+
+/* ---------- Document reading content ---------- */
+
+html[data-theme-profile="pdfa"] .entry-content {
+  color: var(--pdfa-text);
+  font-size: 1rem;
+  line-height: 1.68;
+}
+
+html[data-theme-profile="pdfa"] .entry-content h1,
+html[data-theme-profile="pdfa"] .entry-content h2,
+html[data-theme-profile="pdfa"] .entry-content h3,
+html[data-theme-profile="pdfa"] .entry-content h4,
+.entry-content h1,
+.entry-content h2,
+.entry-content h3,
+.entry-content h4 {
+  color: var(--pdfa-ink);
+  letter-spacing: -0.015em;
+}
+
+html[data-theme-profile="pdfa"] .entry-content h1,
+.entry-content h1 {
+  font-size: 1.75rem;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+html[data-theme-profile="pdfa"] .entry-content h2,
+.entry-content h2 {
+  margin-top: 2rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--pdfa-border);
+  color: var(--pdfa-ink);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+html[data-theme-profile="pdfa"] .entry-content h3,
+.entry-content h3 {
+  color: var(--pdfa-teal);
+}
+
+html[data-theme-profile="pdfa"] .entry-content a,
+.entry-content a {
+  color: var(--pdfa-teal);
+  text-underline-offset: 0.16em;
+}
+
+html[data-theme-profile="pdfa"] .entry-content a:hover,
+.entry-content a:hover {
+  color: var(--pdfa-red);
+}
+
+html[data-theme-profile="pdfa"] .title-section .title-text,
+html[data-theme-profile="pdfa"] .title-section h1,
+html[data-theme-profile="pdfa"] .doc-title,
+.entry-content .title-section h1,
+.entry-content .doc-title {
+  color: var(--pdfa-ink);
+}
+
+/* On-this-page rail */
+html[data-theme-profile="pdfa"] .on-this-page {
+  border-left: 1px solid var(--pdfa-border);
+  padding-left: 1.15rem;
+}
+
+html[data-theme-profile="pdfa"] .otp-title {
+  color: var(--pdfa-gold);
+  font-family: "Source Code Pro", ui-monospace, monospace;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+html[data-theme-profile="pdfa"] .otp-link {
+  color: var(--pdfa-muted);
+  text-decoration: none;
+}
+
+html[data-theme-profile="pdfa"] .otp-link:hover,
+html[data-theme-profile="pdfa"] .otp-item.is-active > .otp-link {
+  color: var(--pdfa-teal);
+  border-left-color: var(--pdfa-red);
+  font-weight: 600;
+}
+
+/* ---------- Prev / next ---------- */
+
+html[data-theme-profile="pdfa"] .prev-next-card,
+.prev-next a {
+  background: var(--pdfa-surface);
+  border: 1px solid var(--pdfa-border);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(13, 32, 43, 0.04);
+  color: var(--pdfa-ink);
+  text-decoration: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+html[data-theme-profile="pdfa"] .prev-next-card:hover,
+.prev-next a:hover {
+  border-color: var(--pdfa-teal);
+  box-shadow: var(--pdfa-shadow-hover);
+  transform: translateY(-1px);
+}
+
+html[data-theme-profile="pdfa"] .prev-next-direction,
+.prev-next a::before,
+.prev-next a::after {
+  color: var(--pdfa-gold);
+  font-family: "Source Code Pro", ui-monospace, monospace;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+html[data-theme-profile="pdfa"] .prev-next-title,
+.prev-next a {
+  color: var(--pdfa-ink);
+  font-weight: 650;
+}
+
+/* ---------- Footer ---------- */
+
+.site-footer,
+html[data-theme-profile="pdfa"] .site-footer {
+  max-width: none;
+  margin: 0;
+  padding: 1.35rem clamp(0.9rem, 3vw, 2rem);
+  background: var(--pdfa-footer);
+  border-top: 3px solid var(--pdfa-gold-bright);
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.82rem;
+}
+
+.site-footer p,
+html[data-theme-profile="pdfa"] .site-footer .footer-site,
+html[data-theme-profile="pdfa"] .site-footer .footer-description,
+html[data-theme-profile="pdfa"] .site-footer .footer-meta,
+html[data-theme-profile="pdfa"] .site-footer .footer-item {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+html[data-theme-profile="pdfa"] .site-footer .footer-site {
+  margin-bottom: 0.35rem;
+  color: #ffffff;
+  font-weight: 650;
+}
+
+html[data-theme-profile="pdfa"] .site-footer .footer-inner {
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+/* ---------- Search overlay ---------- */
+
+html[data-theme-profile="pdfa"] .search-overlay {
+  background: rgba(10, 26, 36, 0.55);
+  backdrop-filter: blur(6px);
+}
+
+html[data-theme-profile="pdfa"] .search-panel {
+  border-top: 3px solid var(--pdfa-gold-bright);
+  border-radius: 16px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Responsive refinements ---------- */
+
+@media (max-width: 900px) {
+  .site-header,
+  html[data-theme-profile="pdfa"] .site-topbar {
+    min-height: 3.75rem;
+  }
+
+  html[data-theme-profile="pdfa"] .site-topbar .site-brand-subtitle {
+    display: none;
+  }
+
+  html[data-theme-profile="pdfa"] .site-topbar .variant-controls {
+    display: none;
+  }
+
+  .site-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1rem 0.9rem 2.5rem;
+  }
+
+  .site-nav {
+    position: static;
+    max-height: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme-profile="pdfa"] .entry-link,
+  html[data-theme-profile="pdfa"] .prev-next-card,
+  .entry-links a,
+  .prev-next a {
+    transition: none;
+  }
+}
+
+/* ---------- Round 2: engine variable aliases + chrome list resets ---------- */
+
+:root {
+  --font-body: var(--site-font-body, "Source Sans 3", system-ui, sans-serif);
+  --font-sans: var(--site-font-sans, "Source Sans 3", system-ui, sans-serif);
+  --font-mono: var(--site-font-mono, "Source Code Pro", ui-monospace, monospace);
+  --color-text: var(--pdfa-text);
+  --color-text-light: var(--pdfa-muted);
+  --color-bg: var(--pdfa-canvas);
+  --mn-primary: var(--pdfa-teal);
+  --mn-primary-light: var(--pdfa-surface-alt);
+  --mn-accent: var(--pdfa-red);
+  --header-height: 4.25rem;
+}
+
+html[data-theme-profile="pdfa"] .site-shell .nav-tree li::marker,
+html[data-theme-profile="pdfa"] .site-shell .nav-tree li::before,
+html[data-theme-profile="pdfa"] .site-shell .entry-links li::marker,
+html[data-theme-profile="pdfa"] .site-shell .entry-links li::before,
+html[data-theme-profile="pdfa"] .site-shell .otp-list li::marker,
+html[data-theme-profile="pdfa"] .site-shell .otp-list li::before,
+html[data-theme-profile="pdfa"] .site-shell .breadcrumb-list li::marker,
+html[data-theme-profile="pdfa"] .site-shell .breadcrumb-list li::before,
+.site-nav li::marker,
+.site-nav li::before,
+.entry-links li::marker,
+.entry-links li::before,
+.breadcrumb ol li::marker,
+.breadcrumb ol li::before {
+  content: none;
+  display: none;
+}
+
+html[data-theme-profile="pdfa"] .site-shell .site-nav a,
+.site-nav a {
+  text-decoration: none;
+}
+
+html[data-theme-profile="pdfa"] .entry-links li,
+.entry-links li {
+  list-style: none;
+}
+
+/* ---------- Round 4: PDFA cover and document-surface styling ---------- */
+
+:root {
+  --mn-gradient: var(
+    --site-color-gradient,
+    linear-gradient(135deg, #2a5268 0%, #3a6e85 50%, #4992b2 100%)
+  );
+  --mn-cover-bg: linear-gradient(
+    135deg,
+    #0f2a38 0%,
+    #25566c 55%,
+    #3a6e85 100%
+  );
+  --mn-progress-color: var(--pdfa-gold-bright);
+  --radius-sm: 7px;
+  --radius-md: 11px;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .title-section,
+.entry-content .title-section {
+  min-height: 0;
+  display: block;
+  padding: clamp(1.4rem, 4.5vw, 3rem);
+  margin: 0 0 1.4rem;
+  background: linear-gradient(
+    128deg,
+    #0d2633 0%,
+    #235369 52%,
+    #3a6e85 78%,
+    #4992b2 100%
+  );
+  color: #ffffff;
+  border-radius: 14px;
+  border-bottom: 3px solid var(--pdfa-gold-bright);
+  box-shadow: 0 14px 34px rgba(13, 32, 43, 0.18);
+  overflow: hidden;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .title-section::before,
+.entry-content .title-section::before {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    radial-gradient(ellipse at 88% 8%, rgba(202, 152, 49, 0.36) 0%, transparent 48%),
+    radial-gradient(ellipse at 12% 96%, rgba(73, 146, 178, 0.22) 0%, transparent 48%);
+  background-size: 34px 34px, 34px 34px, 100% 100%, 100% 100%;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .title-section::after,
+.entry-content .title-section::after {
+  display: none;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .title-section .cover-doc-id,
+.entry-content .title-section .cover-doc-id {
+  margin: 0 0 1rem;
+  color: #f6d58b;
+  font-family: "Source Code Pro", ui-monospace, monospace;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .title-section .cover-title,
+.entry-content .title-section .cover-title {
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(1.6rem, 3.7vw, 2.65rem);
+  font-weight: 750;
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .title-section .cover-title .subtitle,
+.entry-content .title-section .cover-title .subtitle {
+  color: #ffffff;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .title-section .coverpage-stage-block,
+.entry-content .title-section .coverpage-stage-block {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+  padding: 0;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .title-section .coverpage-stage,
+.entry-content .title-section .coverpage-stage,
+html[data-theme-profile="pdfa"] .entry-content .title-section .coverpage-maturity,
+.entry-content .title-section .coverpage-maturity {
+  padding: 0.35rem 0.65rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-family: "Source Code Pro", ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.entry-content .coverpage-dates,
+.entry-content .cover-page-date,
+.entry-content .coverpage-date {
+  color: var(--pdfa-muted);
+  font-family: "Source Code Pro", ui-monospace, monospace;
+  font-size: 0.75rem;
+}
+
+.entry-content .cover-separator {
+  border: 0;
+  height: 2px;
+  margin: 1.25rem 0;
+  background: linear-gradient(
+    90deg,
+    var(--pdfa-gold-bright),
+    var(--pdfa-red) 45%,
+    transparent 100%
+  );
+}
+
+.entry-content .document-boilerplate {
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.5rem;
+  background: var(--pdfa-surface-alt);
+  border: 1px solid var(--pdfa-border);
+  border-radius: 10px;
+  color: var(--pdfa-muted);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.entry-content .document-boilerplate p {
+  margin: 0 0 0.45em;
+}
+
+.entry-content .document-boilerplate a {
+  color: var(--pdfa-teal);
+}
+
+.entry-content .doc-title,
+.entry-content .doc-title .title-text {
+  color: var(--pdfa-ink);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.entry-content blockquote,
+.entry-content .quote {
+  margin: 1.25rem 0;
+  padding: 0.85rem 1rem;
+  border-left: 3px solid var(--pdfa-gold-bright);
+  border-radius: 0 10px 10px 0;
+  background: var(--pdfa-gold-soft);
+  color: var(--pdfa-text);
+}
+
+.entry-content table {
+  border-collapse: collapse;
+  border: 1px solid var(--pdfa-border);
+}
+
+.entry-content table th {
+  background: var(--pdfa-surface-alt);
+  color: var(--pdfa-ink);
+  font-weight: 650;
+}
+
+.entry-content table th,
+.entry-content table td {
+  border-color: var(--pdfa-border);
+}
+
+.entry-content code,
+.entry-content pre {
+  font-family: "Source Code Pro", ui-monospace, monospace;
+}
+
+/* ---------- Round 5: contrast, static parity, reciprocal chrome ---------- */
+
+html[data-theme-profile="pdfa"] .site-shell a:focus-visible,
+html[data-theme-profile="pdfa"] .site-shell button:focus-visible,
+html[data-theme-profile="pdfa"] .site-shell select:focus-visible,
+html[data-theme-profile="pdfa"] .site-shell summary:focus-visible,
+.site-nav a:focus-visible,
+html:not([data-site-runtime]) .entry-links a:focus-visible,
+.prev-next a:focus-visible,
+.site-name:focus-visible {
+  outline: 2px solid var(--pdfa-gold-bright);
+  outline-offset: 2px;
+}
+
+/* Static cards mirror the SPA link cards: type label above title, arrow at end */
+html:not([data-site-runtime]) .entry-links a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.75rem;
+  row-gap: 0.28rem;
+}
+
+html:not([data-site-runtime]) .entry-links a::before {
+  content: attr(data-link-type);
+  grid-column: 1 / -1;
+  display: block;
+  color: var(--pdfa-gold);
+  font-family: "Source Code Pro", ui-monospace, monospace;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+html:not([data-site-runtime]) .entry-links a::after {
+  grid-column: 2;
+  grid-row: 2;
+  color: var(--pdfa-teal);
+  content: "\2192";
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+html:not([data-site-runtime]) .entry-links a:hover::after {
+  color: var(--pdfa-red);
+}
+
+.site-nav::before {
+  content: "Contents";
+  display: block;
+  padding: 0.35rem 0.55rem 0.6rem;
+  color: var(--pdfa-gold);
+  font-family: "Source Code Pro", ui-monospace, monospace;
+  font-size: 0.66rem;
+  font-weight: 650;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* Static document pages already show the branded cover card; avoid duplicate title */
+.site-entry:has(.title-section) > .entry-title {
+  display: none;
+}
+
+.site-entry:has(.title-section) > .breadcrumb + .entry-title {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .site-nav {
+    max-height: 14rem;
+    overflow: auto;
+  }
+}
+
+/* ---------- Round 6: search, palettes, interactive states ---------- */
+
+html[data-theme-profile="pdfa"] .search-dialog {
+  background: var(--pdfa-surface);
+  color: var(--pdfa-text);
+  border: 1px solid var(--pdfa-border);
+  border-top: 3px solid var(--pdfa-gold-bright);
+  border-radius: 16px;
+  box-shadow: 0 28px 80px rgba(4, 14, 21, 0.42);
+}
+
+html[data-theme-profile="pdfa"] .search-input-row {
+  border-bottom: 1px solid var(--pdfa-border);
+  background: var(--pdfa-surface);
+}
+
+html[data-theme-profile="pdfa"] .search-input {
+  color: var(--pdfa-ink);
+  font-family: "Source Sans 3", system-ui, sans-serif;
+}
+
+html[data-theme-profile="pdfa"] .search-input::placeholder {
+  color: var(--pdfa-muted);
+}
+
+html[data-theme-profile="pdfa"] .search-icon {
+  color: var(--pdfa-gold);
+}
+
+html[data-theme-profile="pdfa"] .search-close {
+  color: var(--pdfa-muted);
+  border-color: var(--pdfa-border);
+}
+
+html[data-theme-profile="pdfa"] .search-close:hover {
+  background: var(--pdfa-surface-alt);
+  color: var(--pdfa-ink);
+}
+
+html[data-theme-profile="pdfa"] .search-summary {
+  color: var(--pdfa-gold);
+  font-family: "Source Code Pro", ui-monospace, monospace;
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+html[data-theme-profile="pdfa"] .search-result {
+  border-radius: 10px;
+  border: 1px solid transparent;
+}
+
+html[data-theme-profile="pdfa"] .search-result.is-active {
+  background: var(--pdfa-surface-alt);
+  border-color: var(--pdfa-border);
+  box-shadow: inset 3px 0 0 var(--pdfa-red);
+}
+
+html[data-theme-profile="pdfa"] .search-result-title {
+  color: var(--pdfa-ink);
+  font-weight: 650;
+}
+
+html[data-theme-profile="pdfa"] .search-result-kind {
+  background: var(--pdfa-surface);
+  border: 1px solid var(--pdfa-border);
+  color: var(--pdfa-teal);
+  font-family: "Source Code Pro", ui-monospace, monospace;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+html[data-theme-profile="pdfa"] .search-result-excerpt {
+  color: var(--pdfa-muted);
+}
+
+html[data-theme-profile="pdfa"] .search-result-route {
+  color: var(--pdfa-gold);
+  font-family: "Source Code Pro", ui-monospace, monospace;
+  font-size: 0.68rem;
+}
+
+html[data-theme-profile="pdfa"] .search-match {
+  background: var(--pdfa-gold-soft);
+  color: var(--pdfa-ink);
+  border-radius: 2px;
+}
+
+html[data-theme-profile="pdfa"] .search-empty-title {
+  color: var(--pdfa-ink);
+}
+
+html[data-theme-profile="pdfa"] .search-empty-hint {
+  color: var(--pdfa-muted);
+}
+
+html[data-theme-profile="pdfa"] .theme-option.is-active {
+  color: var(--pdfa-teal);
+}
+
+html[data-theme-profile="pdfa"] .theme-menu {
+  border-color: var(--pdfa-border);
+  background: var(--pdfa-surface);
+}
+
+html[data-theme-profile="pdfa"] .reading-progress-bar {
+  background: linear-gradient(
+    90deg,
+    var(--pdfa-gold-bright),
+    var(--pdfa-red)
+  );
+}
+
+/* ---------- Round 7: static collapsible navigation + dark static ---------- */
+
+.site-nav-panel {
+  position: sticky;
+  top: 5.25rem;
+  align-self: start;
+}
+
+.site-nav-panel > .site-nav {
+  position: static;
+  max-height: calc(100vh - 6.5rem);
+  overflow: auto;
+}
+
+.site-nav-panel > summary {
+  display: none;
+}
+
+.site-nav-summary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--pdfa-gold);
+  font-family: "Source Code Pro", ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.site-nav-summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .site-nav-panel {
+    position: static;
+    top: auto;
+  }
+
+  .site-nav-panel > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0;
+    background: var(--pdfa-surface);
+    border: 1px solid var(--pdfa-border);
+    border-radius: var(--pdfa-radius);
+    box-shadow: 0 1px 2px rgba(13, 32, 43, 0.04);
+  }
+
+  .site-nav-panel[open] > summary {
+    margin-bottom: 0.65rem;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .site-nav-panel[open] > .site-nav {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-site-runtime]) {
+    color-scheme: dark;
+    --pdfa-ink: #f0f6f9;
+    --pdfa-teal: #79b8d1;
+    --pdfa-teal-bright: #8bc8df;
+    --pdfa-red: #ef7a85;
+    --pdfa-red-soft: rgba(239, 122, 133, 0.14);
+    --pdfa-gold: #deb34e;
+    --pdfa-gold-soft: rgba(222, 179, 78, 0.14);
+    --pdfa-green: #a3b47c;
+    --pdfa-canvas: #0a151c;
+    --pdfa-surface: #10222d;
+    --pdfa-surface-alt: #16303e;
+    --pdfa-border: #233d4c;
+    --pdfa-border-strong: #34566a;
+    --pdfa-text: #d7e5ec;
+    --pdfa-muted: #9bb0bc;
+    --pdfa-shadow: 0 1px 2px rgba(0, 0, 0, 0.35),
+      0 16px 40px rgba(0, 0, 0, 0.4);
+    --pdfa-shadow-hover: 0 2px 4px rgba(0, 0, 0, 0.4),
+      0 20px 50px rgba(0, 0, 0, 0.55);
+    --pdfa-topbar: linear-gradient(118deg, #07141b 0%, #0f2c3a 55%, #173f52 100%);
+    --pdfa-footer: linear-gradient(118deg, #07141b 0%, #0e2937 100%);
+  }
+}
+
+/* Ensure details-wrapped static navigation is visible on desktop. */
+.site-nav-panel > .site-nav {
+  display: block;
+}
+
+@media (min-width: 901px) {
+  .site-nav-panel > summary {
+    display: none;
+  }
+
+  .site-nav-panel > .site-nav {
+    display: block;
+  }
+}
+
+@media (max-width: 900px) {
+  .site-nav-panel:not([open]) > .site-nav {
+    display: none;
+  }
+
+  .site-nav-panel[open] > .site-nav {
+    display: block;
+  }
+}
+
+/* ---------- Round 8: isolate document <details> rules from site nav panel ---------- */
+
+details.site-nav-panel,
+.site-nav-panel {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+  text-transform: none;
+}
+
+.site-nav-panel > summary {
+  background-clip: padding-box;
+}
+
+.site-nav-panel[open] {
+  background: transparent;
+}
+
+/* ---------- Round 9: editorial polish, print, and final consistency ---------- */
+
+html[data-theme-profile="pdfa"] .entry-title,
+html[data-theme-profile="pdfa"] .entry-content .title-section .cover-title,
+.entry-title,
+.entry-content .title-section .cover-title {
+  text-wrap: balance;
+}
+
+html[data-theme-profile="pdfa"] .entry-content p,
+.entry-content p {
+  text-wrap: pretty;
+}
+
+html[data-theme-profile="pdfa"] ::selection,
+body::selection {
+  background: var(--pdfa-gold-soft);
+  color: var(--pdfa-ink);
+}
+
+html[data-theme-profile="pdfa"] .entry-content img,
+.entry-content img {
+  border-radius: 8px;
+}
+
+html[data-theme-profile="pdfa"] .entry-content figure,
+.entry-content figure {
+  margin: 1.35rem 0;
+}
+
+html[data-theme-profile="pdfa"] .entry-content pre,
+.entry-content pre {
+  padding: 1rem 1.15rem;
+  border-radius: 10px;
+  border: 1px solid var(--pdfa-border);
+}
+
+@media (max-width: 900px) {
+  .site-nav-panel > .site-nav::before {
+    display: none;
+  }
+}
+
+@media print {
+  .site-topbar,
+  .site-sidebar,
+  .site-nav,
+  .site-nav-panel,
+  .on-this-page,
+  .prev-next,
+  .site-footer,
+  .site-header,
+  .breadcrumb {
+    display: none !important;
+  }
+
+  body,
+  .site-shell {
+    background: #ffffff !important;
+  }
+
+  .site-main-column {
+    max-width: none !important;
+  }
+
+  .site-entry {
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+}
