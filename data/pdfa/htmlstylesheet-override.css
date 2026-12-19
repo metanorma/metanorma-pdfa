@@ -1907,3 +1907,1612 @@ html[data-theme-profile="pdfa"] .entry-content pre,
     padding: 0 !important;
   }
 }
+/* ============================================================
+   PDF Association — 2027 editorial edition
+   A reading edition, not a documentation template: an ink library
+   rail, a white reading sheet, serif display headings, mono data.
+   ============================================================ */
+
+:root {
+  --pdfa-sans: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --pdfa-display: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --pdfa-mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --pdfa-rail: #081b25;
+  --pdfa-rail-2: #0e2a37;
+  --pdfa-rail-text: #f0f6f8;
+  --pdfa-rail-muted: #9bb4c0;
+  --pdfa-rail-border: rgba(255, 255, 255, 0.11);
+  --pdfa-paper: #f2f5f4;
+  --pdfa-sheet: #ffffff;
+  --pdfa-rule: #e3e8ea;
+  --pdfa-rule-strong: #c8d4d9;
+  --pdfa-display-ink: #0b202b;
+  --pdfa-body-ink: #1c2f39;
+  --pdfa-soft-ink: #5b707c;
+  --pdfa-link: #146587;
+  --pdfa-link-hover: #d03f4e;
+  --pdfa-tint: #eef4f6;
+  --pdfa-tint-warm: #fbf6ea;
+  --pdfa-rail-an-bg: rgba(208, 63, 78, 0.24);
+  --pdfa-rail-an-fg: #ffb4bc;
+  --pdfa-rail-bpg-bg: rgba(139, 152, 91, 0.26);
+  --pdfa-rail-bpg-fg: #d4deb4;
+  --pdfa-rail-tn-bg: rgba(202, 152, 49, 0.26);
+  --pdfa-rail-tn-fg: #f1d79b;
+  --pdfa-rail-spec-bg: rgba(72, 145, 175, 0.3);
+  --pdfa-rail-spec-fg: #abdcf0;
+  --site-topbar-height: 4rem;
+  --site-sidebar-width: 320px;
+  --site-toc-width: 228px;
+  --font-body: var(--pdfa-sans);
+  --font-sans: var(--pdfa-sans);
+  --font-mono: var(--pdfa-mono);
+}
+
+html[data-theme-profile="pdfa"][data-theme="dark"] {
+  --pdfa-paper: #08141b;
+  --pdfa-sheet: #0e1d26;
+  --pdfa-rule: #1f3440;
+  --pdfa-rule-strong: #365260;
+  --pdfa-display-ink: #f2f7f9;
+  --pdfa-body-ink: #d4e2e9;
+  --pdfa-soft-ink: #96afbc;
+  --pdfa-link: #7fc3df;
+  --pdfa-link-hover: #f08b96;
+  --pdfa-tint: #142a36;
+  --pdfa-tint-warm: #2a2314;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-site-runtime]) {
+    --pdfa-paper: #08141b;
+    --pdfa-sheet: #0e1d26;
+    --pdfa-rule: #1f3440;
+    --pdfa-rule-strong: #365260;
+    --pdfa-display-ink: #f2f7f9;
+    --pdfa-body-ink: #d4e2e9;
+    --pdfa-soft-ink: #96afbc;
+    --pdfa-link: #7fc3df;
+    --pdfa-link-hover: #f08b96;
+    --pdfa-tint: #142a36;
+    --pdfa-tint-warm: #2a2314;
+  }
+
+  html:not([data-site-runtime]) .site-header {
+    background: rgba(8, 20, 27, 0.93);
+  }
+}
+
+/* ---------- Base canvas and type ---------- */
+
+body {
+  background: var(--pdfa-paper);
+  color: var(--pdfa-body-ink);
+  font-family: var(--pdfa-sans);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+html {
+  scroll-padding-top: calc(var(--site-topbar-height) + 24px);
+}
+
+html[data-theme-profile="pdfa"] .site-shell {
+  background: var(--pdfa-paper);
+}
+
+/* ---------- Top bar ---------- */
+
+.site-header,
+html[data-theme-profile="pdfa"] .site-topbar {
+  height: var(--site-topbar-height);
+  min-height: var(--site-topbar-height);
+  padding: 0 clamp(1rem, 2.3vw, 1.8rem);
+  background: rgba(255, 255, 255, 0.93);
+  color: var(--pdfa-display-ink);
+  border-bottom: 1px solid var(--pdfa-rule);
+  box-shadow: none;
+  backdrop-filter: saturate(170%) blur(14px);
+}
+
+html[data-theme-profile="pdfa"][data-theme="dark"] .site-topbar {
+  background: rgba(8, 20, 27, 0.93);
+}
+
+.site-header::after,
+html[data-theme-profile="pdfa"] .site-topbar::after {
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--pdfa-red) 0 25%,
+    var(--pdfa-green) 25% 50%,
+    var(--pdfa-teal-bright) 50% 75%,
+    var(--pdfa-gold-bright) 75% 100%
+  );
+  opacity: 0.92;
+}
+
+.site-logo,
+html[data-theme-profile="pdfa"] .site-topbar .site-brand-mark {
+  width: 4.1rem;
+  height: 2.55rem;
+  background-position: left center;
+}
+
+.site-name:hover,
+html[data-theme-profile="pdfa"] .site-topbar .site-brand:hover {
+  color: var(--pdfa-display-ink);
+}
+
+html[data-theme-profile="pdfa"] .site-topbar .topbar-right {
+  gap: 0.55rem;
+}
+
+html[data-theme-profile="pdfa"] .site-topbar .search-trigger {
+  height: 2.25rem;
+  padding: 0 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--pdfa-tint);
+  color: var(--pdfa-body-ink);
+  gap: 0.45rem;
+}
+
+html[data-theme-profile="pdfa"] .site-topbar .search-trigger:hover {
+  background: var(--pdfa-tint);
+  border-color: var(--pdfa-rule-strong);
+  color: var(--pdfa-display-ink);
+}
+
+html[data-theme-profile="pdfa"] .site-topbar .search-trigger-label {
+  color: var(--pdfa-body-ink);
+  font-size: 0.8rem;
+  font-weight: 550;
+}
+
+html[data-theme-profile="pdfa"] .site-topbar .search-trigger-key {
+  padding: 0.05rem 0.34rem;
+  border: 1px solid var(--pdfa-rule);
+  border-radius: 5px;
+  background: var(--pdfa-sheet);
+  color: var(--pdfa-soft-ink);
+  font-family: var(--pdfa-mono);
+  font-size: 0.6rem;
+}
+
+html[data-theme-profile="pdfa"] .site-topbar .variant-controls {
+  gap: 0.5rem;
+}
+
+html[data-theme-profile="pdfa"] .site-topbar .variant-label {
+  color: var(--pdfa-soft-ink);
+  font-family: var(--pdfa-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+}
+
+html[data-theme-profile="pdfa"] .site-topbar .variant-select {
+  height: 2.25rem;
+  padding: 0 0.55rem;
+  border: 1px solid var(--pdfa-rule);
+  border-radius: 999px;
+  background: var(--pdfa-sheet);
+  color: var(--pdfa-body-ink);
+  font-size: 0.74rem;
+}
+
+html[data-theme-profile="pdfa"] .site-topbar .icon-button {
+  color: var(--pdfa-soft-ink);
+}
+
+html[data-theme-profile="pdfa"] .site-topbar .icon-button:hover {
+  background: var(--pdfa-tint);
+  color: var(--pdfa-display-ink);
+}
+
+/* ---------- SPA shell: rail + sheet + margin ---------- */
+
+html[data-theme-profile="pdfa"] .site-body {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  grid-template-columns: var(--site-sidebar-width) minmax(0, 1fr);
+  background: var(--pdfa-paper);
+}
+
+html[data-theme-profile="pdfa"] .site-body.has-toc {
+  grid-template-columns: var(--site-sidebar-width) minmax(0, 1fr) var(--site-toc-width);
+}
+
+html[data-theme-profile="pdfa"] .site-body.no-sidebar {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+html[data-theme-profile="pdfa"] .site-body.no-sidebar.has-toc {
+  grid-template-columns: minmax(0, 1fr) var(--site-toc-width);
+}
+
+html[data-theme-profile="pdfa"] .site-main-column {
+  min-width: 0;
+  background: var(--pdfa-sheet);
+  min-height: calc(100vh - var(--site-topbar-height));
+}
+
+html[data-theme-profile="pdfa"] .site-main {
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: clamp(2rem, 3.5vw, 3.4rem) clamp(1.5rem, 3.5vw, 3.25rem) 4.5rem;
+}
+
+/* ---------- Static shell: same rail + sheet ---------- */
+
+html:not([data-site-runtime]) .site-layout {
+  display: grid;
+  grid-template-columns: var(--site-sidebar-width) minmax(0, 1fr);
+  gap: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  min-height: calc(100vh - var(--site-topbar-height));
+  background: var(--pdfa-paper);
+}
+
+html:not([data-site-runtime]) main#main-content {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: calc(100vh - var(--site-topbar-height));
+  margin: 0;
+  padding: clamp(2rem, 3.5vw, 3.4rem) clamp(1.5rem, 3.5vw, 3.25rem) 4.5rem;
+  background: var(--pdfa-sheet);
+}
+
+html:not([data-site-runtime]) main#main-content > * {
+  width: 100%;
+  max-width: 860px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ---------- Library rail (SPA sidebar) ---------- */
+
+html[data-theme-profile="pdfa"] .site-sidebar {
+  top: var(--site-topbar-height);
+  height: calc(100vh - var(--site-topbar-height));
+  background: linear-gradient(180deg, var(--pdfa-rail) 0%, var(--pdfa-rail-2) 100%);
+  border-right: 0;
+  color: var(--pdfa-rail-text);
+  z-index: 38;
+}
+
+html[data-theme-profile="pdfa"] .sidebar-header {
+  border-bottom: 1px solid var(--pdfa-rail-border);
+  padding: 1.02rem 1rem 0.6rem 1.25rem;
+}
+
+html[data-theme-profile="pdfa"] .sidebar-eyebrow {
+  color: var(--pdfa-gold-bright);
+  font-family: var(--pdfa-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.17em;
+}
+
+html[data-theme-profile="pdfa"] .sidebar-count {
+  border-color: var(--pdfa-rail-border);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--pdfa-rail-muted);
+  font-family: var(--pdfa-mono);
+  font-size: 0.58rem;
+}
+
+html[data-theme-profile="pdfa"] .sidebar-filter {
+  padding: 0 0.85rem 0.75rem;
+}
+
+html[data-theme-profile="pdfa"] .sidebar-filter-input {
+  height: 2.1rem;
+  padding: 0 1.9rem 0 2rem;
+  border-color: var(--pdfa-rail-border);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-size: 0.78rem;
+}
+
+html[data-theme-profile="pdfa"] .sidebar-filter-input::placeholder {
+  color: rgba(240, 246, 248, 0.45);
+}
+
+html[data-theme-profile="pdfa"] .sidebar-filter-input:focus-visible {
+  outline: 2px solid var(--pdfa-teal-bright);
+  outline-offset: 1px;
+  border-color: var(--pdfa-teal-bright);
+}
+
+html[data-theme-profile="pdfa"] .sidebar-filter-icon {
+  left: 1.25rem;
+  stroke: var(--pdfa-rail-muted);
+}
+
+html[data-theme-profile="pdfa"] .sidebar-filter-clear {
+  right: 1.1rem;
+  color: var(--pdfa-rail-muted);
+}
+
+html[data-theme-profile="pdfa"] .sidebar-filter-clear:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+}
+
+html[data-theme-profile="pdfa"] .sidebar-scroll {
+  padding: 0 0.55rem 2rem 0.65rem;
+}
+
+html[data-theme-profile="pdfa"] .sidebar-empty {
+  color: var(--pdfa-rail-muted);
+}
+
+/* ---------- Library rail (static) ---------- */
+
+.site-nav-panel {
+  position: sticky;
+  top: var(--site-topbar-height);
+  height: calc(100vh - var(--site-topbar-height));
+  align-self: start;
+  min-width: 0;
+}
+
+.site-nav-panel > .site-toc {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--site-topbar-height));
+  max-height: calc(100vh - var(--site-topbar-height));
+  background: linear-gradient(180deg, var(--pdfa-rail) 0%, var(--pdfa-rail-2) 100%);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--pdfa-rail-text);
+  overflow: hidden;
+}
+
+details.nav-branch {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  text-transform: none;
+}
+
+details.nav-branch > summary {
+  background: transparent;
+  color: inherit;
+  border-radius: 8px;
+}
+
+.site-toc-head {
+  border-bottom: 1px solid var(--pdfa-rail-border);
+  padding: 1.05rem 1.1rem 0.6rem 1.25rem;
+}
+
+.site-toc-eyebrow {
+  color: var(--pdfa-gold-bright);
+  font-family: var(--pdfa-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.17em;
+}
+
+.site-toc-count {
+  border: 1px solid var(--pdfa-rail-border);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--pdfa-rail-muted);
+  font-family: var(--pdfa-mono);
+  font-size: 0.58rem;
+}
+
+.site-toc-filter {
+  padding: 0 0.85rem 0.75rem;
+}
+
+.site-toc-filter-icon {
+  left: 1.22rem;
+  stroke: var(--pdfa-rail-muted);
+}
+
+.site-toc-input {
+  height: 2.1rem;
+  border-color: var(--pdfa-rail-border);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-size: 0.78rem;
+}
+
+.site-toc-input::placeholder {
+  color: rgba(240, 246, 248, 0.45);
+}
+
+.site-toc-input:focus-visible {
+  outline: 2px solid var(--pdfa-teal-bright);
+  outline-offset: 1px;
+  border-color: var(--pdfa-teal-bright);
+}
+
+.site-toc .site-nav {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  overflow: auto;
+  padding: 0.1rem 0.55rem 2rem 0.65rem;
+}
+
+.site-toc-empty {
+  color: var(--pdfa-rail-muted);
+}
+
+/* ---------- Contents rows (SPA + static) ---------- */
+
+html[data-theme-profile="pdfa"] .site-sidebar .nav-row:hover,
+.site-toc .nav-row:hover,
+.site-nav .nav-row:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme-profile="pdfa"] .site-sidebar .nav-link,
+html[data-theme-profile="pdfa"] .site-sidebar .nav-label,
+.site-toc .nav-link,
+.site-toc .nav-label,
+.site-nav .nav-link,
+.site-nav .nav-label {
+  color: var(--pdfa-rail-text);
+}
+
+html[data-theme-profile="pdfa"] .site-sidebar .nav-link:hover,
+.site-toc .nav-link:hover,
+.site-nav .nav-link:hover {
+  color: #ffffff;
+}
+
+html[data-theme-profile="pdfa"] .site-sidebar .nav-link[aria-current="page"],
+html[data-theme-profile="pdfa"] .site-sidebar .is-current > .nav-row > .nav-link,
+html[data-theme-profile="pdfa"] .site-sidebar .is-current > .nav-row > .nav-link[aria-current="page"],
+.site-toc .nav-link[aria-current="page"],
+.site-toc .is-current > .nav-row > .nav-link[aria-current="page"],
+.site-nav .nav-link[aria-current="page"],
+.site-nav .is-current > .nav-row > .nav-link[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.11);
+  color: #ffffff;
+  font-weight: 650;
+  box-shadow: inset 2px 0 0 var(--pdfa-gold-bright);
+}
+
+html[data-theme-profile="pdfa"] .site-sidebar .nav-link-text,
+.site-toc .nav-link-text,
+.site-nav .nav-link-text {
+  color: inherit;
+  font-size: 0.79rem;
+  line-height: 1.35;
+}
+
+html[data-theme-profile="pdfa"] .site-sidebar .nav-link[aria-current="page"] .nav-link-text,
+html[data-theme-profile="pdfa"] .site-sidebar .is-current > .nav-row > .nav-link .nav-link-text,
+.site-toc .nav-link[aria-current="page"] .nav-link-text,
+.site-toc .is-current > .nav-row > .nav-link .nav-link-text,
+.site-toc .is-current > .nav-branch > .nav-summary > .nav-link .nav-link-text,
+.site-nav .nav-link[aria-current="page"] .nav-link-text,
+.site-nav .is-current > .nav-row > .nav-link .nav-link-text,
+.site-nav .is-current > .nav-branch > .nav-summary > .nav-link .nav-link-text {
+  color: #ffffff;
+}
+
+html[data-theme-profile="pdfa"] .site-sidebar .is-active-trail > .nav-row > .nav-link .nav-link-text,
+.site-toc .is-active-trail > .nav-row > .nav-link .nav-link-text,
+.site-toc .is-active-trail > .nav-branch > .nav-summary > .nav-link .nav-link-text,
+.site-nav .is-active-trail > .nav-row > .nav-link .nav-link-text,
+.site-nav .is-active-trail > .nav-branch > .nav-summary > .nav-link .nav-link-text {
+  color: var(--pdfa-gold-bright);
+  font-weight: 600;
+}
+
+html[data-theme-profile="pdfa"] .site-sidebar .nav-badge,
+.site-toc .nav-badge,
+.site-nav .nav-badge {
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-family: var(--pdfa-mono);
+}
+
+.nav-item[data-doctype="application-note"] .nav-badge {
+  background: var(--pdfa-rail-an-bg);
+  color: var(--pdfa-rail-an-fg);
+  border-color: transparent;
+}
+
+.nav-item[data-doctype="best-practice-guide"] .nav-badge {
+  background: var(--pdfa-rail-bpg-bg);
+  color: var(--pdfa-rail-bpg-fg);
+  border-color: transparent;
+}
+
+.nav-item[data-doctype="technical-note"] .nav-badge {
+  background: var(--pdfa-rail-tn-bg);
+  color: var(--pdfa-rail-tn-fg);
+  border-color: transparent;
+}
+
+.nav-item[data-doctype="specification"] .nav-badge,
+.nav-item[data-doctype="international-standard"] .nav-badge {
+  background: var(--pdfa-rail-spec-bg);
+  color: var(--pdfa-rail-spec-fg);
+  border-color: transparent;
+}
+
+html[data-theme-profile="pdfa"] .site-sidebar .nav-badge-num,
+.site-toc .nav-badge-num,
+.site-nav .nav-badge-num {
+  border-color: var(--pdfa-rail-border);
+  background: transparent;
+  color: var(--pdfa-rail-muted);
+}
+
+html[data-theme-profile="pdfa"] .site-sidebar .nav-meta,
+.site-toc .nav-meta,
+.site-nav .nav-meta {
+  color: var(--pdfa-rail-muted);
+  font-family: var(--pdfa-sans);
+}
+
+.nav-status[data-status="published"]::before {
+  background: #8fc37a;
+}
+
+.nav-status[data-status="draft"]::before,
+.nav-status[data-status="prerelease"]::before,
+.nav-status[data-status="pre-release"]::before {
+  background: var(--pdfa-gold-bright);
+}
+
+.nav-status {
+  color: var(--pdfa-rail-muted);
+}
+
+html[data-theme-profile="pdfa"] .site-sidebar .nav-count,
+.site-toc .nav-count,
+.site-nav .nav-count {
+  border-color: var(--pdfa-rail-border);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--pdfa-rail-muted);
+}
+
+html[data-theme-profile="pdfa"] .site-sidebar .nav-kind,
+.site-toc .nav-kind,
+.site-nav .nav-kind {
+  color: var(--pdfa-gold-bright);
+}
+
+html[data-theme-profile="pdfa"] .site-sidebar .nav-group-label,
+.site-toc .nav-group-label,
+.site-nav .nav-group-label {
+  border-top-color: var(--pdfa-rail-border);
+  color: var(--pdfa-gold-bright);
+  font-family: var(--pdfa-mono);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+}
+
+html[data-theme-profile="pdfa"] .site-sidebar .nav-group-count,
+.site-toc .nav-group-count,
+.site-nav .nav-group-count {
+  color: var(--pdfa-rail-muted);
+  font-family: var(--pdfa-mono);
+}
+
+html[data-theme-profile="pdfa"] .site-sidebar .nav-toggle,
+.site-toc .nav-chevron,
+.site-nav .nav-chevron {
+  color: var(--pdfa-rail-muted);
+}
+
+html[data-theme-profile="pdfa"] .site-sidebar .nav-toggle:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+}
+
+html[data-theme-profile="pdfa"] .site-sidebar .nav-children,
+.site-toc .nav-children,
+.site-nav .nav-children {
+  border-left-color: var(--pdfa-rail-border);
+}
+
+/* ---------- Reading column: breadcrumb ---------- */
+
+html[data-theme-profile="pdfa"] .breadcrumbs {
+  margin: 0 0 1.85rem;
+}
+
+html[data-theme-profile="pdfa"] .breadcrumb,
+.breadcrumb {
+  margin: 0 0 1.85rem;
+}
+
+html[data-theme-profile="pdfa"] .breadcrumb-list,
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--pdfa-soft-ink);
+  font-family: var(--pdfa-mono);
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+html[data-theme-profile="pdfa"] .breadcrumb-item,
+.breadcrumb li {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  color: var(--pdfa-soft-ink);
+  font-size: inherit;
+  margin: 0;
+}
+
+html[data-theme-profile="pdfa"] .breadcrumb-item + .breadcrumb-item::before,
+.breadcrumb li + li::before {
+  content: "›";
+  margin: 0 0.5rem;
+  color: var(--pdfa-rule-strong);
+  font-family: var(--pdfa-sans);
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+html[data-theme-profile="pdfa"] .breadcrumb-link,
+.breadcrumb a {
+  color: var(--pdfa-soft-ink);
+  text-decoration: none;
+  font-size: inherit;
+}
+
+html[data-theme-profile="pdfa"] .breadcrumb-link:hover,
+.breadcrumb a:hover {
+  color: var(--pdfa-link);
+  text-decoration: none;
+}
+
+html[data-theme-profile="pdfa"] .breadcrumb-current,
+.breadcrumb span[aria-current="page"] {
+  color: var(--pdfa-display-ink);
+  font-weight: 600;
+}
+
+/* ---------- Reading column: entry sheet ---------- */
+
+html[data-theme-profile="pdfa"] .site-entry,
+.site-entry {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  color: var(--pdfa-body-ink);
+}
+
+html[data-theme-profile="pdfa"] .entry-header,
+.entry-header {
+  gap: 0.65rem;
+  margin: 0 0 2.25rem;
+  padding: 0 0 1.75rem;
+  border-bottom: 1px solid var(--pdfa-rule);
+}
+
+html[data-theme-profile="pdfa"] .entry-kind,
+.entry-kind {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 0.22rem 0.58rem;
+  border: 1px solid var(--pdfa-rule-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--pdfa-soft-ink);
+  font-family: var(--pdfa-mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+html[data-theme-profile="pdfa"] .entry-title,
+.entry-title {
+  margin: 0;
+  color: var(--pdfa-display-ink);
+  font-family: var(--pdfa-display);
+  font-size: clamp(2.35rem, 2rem + 2.2vw, 3.5rem);
+  font-weight: 560;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+html[data-theme-profile="pdfa"] .entry-numbering,
+.entry-numbering {
+  padding: 0;
+  background: transparent;
+  color: var(--pdfa-red);
+  font-family: var(--pdfa-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+}
+
+html[data-theme-profile="pdfa"] .entry-description,
+.entry-description {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--pdfa-soft-ink);
+  font-size: 1.05rem;
+  line-height: 1.58;
+}
+
+/* ---------- Reading column: headings and prose ---------- */
+
+html[data-theme-profile="pdfa"] .entry-content,
+.entry-content {
+  color: var(--pdfa-body-ink);
+  font-family: var(--pdfa-sans);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+html[data-theme-profile="pdfa"] .entry-content > div > h1:first-child,
+html[data-theme-profile="pdfa"] .entry-content > h1:first-child,
+.entry-content > div > h1:first-child,
+.entry-content > h1:first-child {
+  display: block;
+  margin: 0 0 1.85rem;
+  padding: 0 0 1.55rem;
+  border-bottom: 1px solid var(--pdfa-rule);
+  color: var(--pdfa-display-ink);
+  font-family: var(--pdfa-display);
+  font-size: clamp(2.35rem, 2rem + 2vw, 3.35rem);
+  font-weight: 560;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+html[data-theme-profile="pdfa"] .entry-content h1 .caption-label,
+html[data-theme-profile="pdfa"] .entry-content h2 .caption-label,
+.entry-content h1 .caption-label,
+.entry-content h2 .caption-label {
+  display: inline-block;
+  margin-right: 0.6em;
+  color: var(--pdfa-red);
+  font-family: var(--pdfa-mono);
+  font-size: 0.36em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  vertical-align: 0.62em;
+}
+
+html[data-theme-profile="pdfa"] .entry-content h1 .caption-delim,
+.entry-content h1 .caption-delim {
+  display: none;
+}
+
+html[data-theme-profile="pdfa"] .entry-content > div > h1:first-child + p,
+html[data-theme-profile="pdfa"] .entry-content > h1:first-child + p,
+.entry-content > div > h1:first-child + p,
+.entry-content > h1:first-child + p {
+  margin-bottom: 1.5rem;
+  color: var(--pdfa-display-ink);
+  font-size: 1.14rem;
+  line-height: 1.62;
+}
+
+html[data-theme-profile="pdfa"] .entry-content p,
+.entry-content p {
+  margin: 0 0 1.05rem;
+}
+
+html[data-theme-profile="pdfa"] .entry-content p:empty,
+.entry-content p:empty {
+  display: none;
+}
+
+html[data-theme-profile="pdfa"] .entry-content p,
+html[data-theme-profile="pdfa"] .entry-content li,
+.entry-content p,
+.entry-content li {
+  max-width: 74ch;
+}
+
+html[data-theme-profile="pdfa"] .entry-content h2,
+.entry-content h2 {
+  margin: 2.85rem 0 1rem;
+  padding: 1.25rem 0 0;
+  border: 0;
+  border-top: 1px solid var(--pdfa-rule);
+  color: var(--pdfa-display-ink);
+  font-family: var(--pdfa-display);
+  font-size: 1.72rem;
+  font-weight: 560;
+  line-height: 1.2;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+html[data-theme-profile="pdfa"] .entry-content h3,
+.entry-content h3 {
+  margin: 2rem 0 0.65rem;
+  color: var(--pdfa-display-ink);
+  font-family: var(--pdfa-sans);
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+}
+
+html[data-theme-profile="pdfa"] .entry-content h4,
+.entry-content h4 {
+  margin: 1.6rem 0 0.5rem;
+  color: var(--pdfa-soft-ink);
+  font-family: var(--pdfa-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+html[data-theme-profile="pdfa"] .entry-content a,
+.entry-content a {
+  color: var(--pdfa-link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, var(--pdfa-link) 38%, transparent);
+}
+
+html[data-theme-profile="pdfa"] .entry-content a:hover,
+.entry-content a:hover {
+  color: var(--pdfa-link-hover);
+  text-decoration-color: currentColor;
+}
+
+html[data-theme-profile="pdfa"] .entry-content a.xref,
+.entry-content a.xref {
+  border-bottom: 0;
+  text-decoration: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--pdfa-link) 55%, transparent);
+}
+
+html[data-theme-profile="pdfa"] .entry-content a.xref .element-label,
+.entry-content a.xref .element-label {
+  color: var(--pdfa-soft-ink);
+  font-style: normal;
+  font-size: 0.82em;
+}
+
+/* ---------- Notes, examples, quotes ---------- */
+
+html[data-theme-profile="pdfa"] .entry-content .note-block,
+.entry-content .note-block {
+  position: relative;
+  margin: 1.5rem 0;
+  padding: 0.95rem 1.1rem 0.9rem 1.15rem;
+  background: var(--pdfa-tint-warm);
+  border: 0;
+  border-left: 2px solid var(--pdfa-gold-bright);
+  border-radius: 0 8px 8px 0;
+  color: var(--pdfa-body-ink);
+  font-size: 0.93em;
+  line-height: 1.62;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .note-block::before,
+.entry-content .note-block::before {
+  content: none;
+  display: none;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .note-label,
+.entry-content .note-label {
+  display: inline-block;
+  margin-bottom: 0.2rem;
+  color: var(--pdfa-gold);
+  font-family: var(--pdfa-mono);
+  font-size: 0.64rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .note-block p,
+.entry-content .note-block p {
+  margin: 0 0 0.25rem;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .note-block p:last-child,
+.entry-content .note-block p:last-child {
+  margin-bottom: 0;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .example,
+.entry-content .example {
+  margin: 1.5rem 0;
+  padding: 0.95rem 1.1rem;
+  background: var(--pdfa-tint);
+  border: 0;
+  border-left: 2px solid var(--pdfa-teal-bright);
+  border-radius: 0 8px 8px 0;
+}
+
+html[data-theme-profile="pdfa"] .entry-content blockquote,
+html[data-theme-profile="pdfa"] .entry-content .quote,
+.entry-content blockquote,
+.entry-content .quote {
+  margin: 1.6rem 0;
+  padding: 0.2rem 0 0.2rem 1.15rem;
+  border: 0;
+  border-left: 2px solid var(--pdfa-rule-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--pdfa-display-ink);
+  font-family: var(--pdfa-display);
+  font-size: 1.12rem;
+  font-style: italic;
+  line-height: 1.55;
+}
+
+/* ---------- Lists: baseline bullet and numbered markers ---------- */
+
+html[data-theme-profile="pdfa"] .entry-content .mn-labeled-list,
+.entry-content .mn-labeled-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 1.25rem 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .mn-labeled-list > li,
+.entry-content .mn-labeled-list > li {
+  display: grid;
+  grid-template-columns: minmax(1.25rem, max-content) minmax(0, 1fr);
+  column-gap: 0.7rem;
+  align-items: start;
+  margin: 0;
+  padding-left: 0;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .mn-labeled-list > li > .li-label,
+.entry-content .mn-labeled-list > li > .li-label {
+  display: block;
+  width: auto;
+  margin: 0;
+  color: var(--pdfa-red);
+  font-family: var(--pdfa-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.9;
+  text-align: right;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .mn-labeled-list > li > p,
+.entry-content .mn-labeled-list > li > p {
+  display: block;
+  margin: 0;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .mn-labeled-list > li > ul,
+html[data-theme-profile="pdfa"] .entry-content .mn-labeled-list > li > ol,
+.entry-content .mn-labeled-list > li > ul,
+.entry-content .mn-labeled-list > li > ol {
+  grid-column: 2;
+  margin-top: 0.45rem;
+}
+
+html[data-theme-profile="pdfa"] .entry-content ul:not(.mn-labeled-list),
+html[data-theme-profile="pdfa"] .entry-content ol:not(.mn-labeled-list),
+.entry-content ul:not(.mn-labeled-list),
+.entry-content ol:not(.mn-labeled-list) {
+  margin: 1.1rem 0 1.4rem;
+  padding-left: 1.35rem;
+}
+
+html[data-theme-profile="pdfa"] .entry-content ul:not(.mn-labeled-list) li::marker,
+.entry-content ul:not(.mn-labeled-list) li::marker {
+  color: var(--pdfa-red);
+}
+
+html[data-theme-profile="pdfa"] .entry-content ol:not(.mn-labeled-list) li::marker,
+.entry-content ol:not(.mn-labeled-list) li::marker {
+  color: var(--pdfa-soft-ink);
+  font-family: var(--pdfa-mono);
+  font-size: 0.82em;
+}
+
+/* ---------- Bibliography and normative references ---------- */
+
+html[data-theme-profile="pdfa"] .entry-content .biblio-entry,
+html[data-theme-profile="pdfa"] .entry-content .norm-ref-entry,
+.entry-content .biblio-entry,
+.entry-content .norm-ref-entry {
+  margin: 0;
+  padding: 1rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--pdfa-rule);
+  background: transparent;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  text-indent: 0;
+  text-align: left;
+  break-inside: avoid;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .biblio-entry:last-child,
+html[data-theme-profile="pdfa"] .entry-content .norm-ref-entry:last-child,
+.entry-content .biblio-entry:last-child,
+.entry-content .norm-ref-entry:last-child {
+  border-bottom-color: transparent;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .ref-pubid,
+.entry-content .ref-pubid {
+  display: inline-block;
+  margin-right: 0.4rem;
+  padding: 0.12rem 0.44rem;
+  border: 1px solid var(--pdfa-rule);
+  border-radius: 4px;
+  background: var(--pdfa-tint);
+  color: var(--pdfa-link);
+  font-family: var(--pdfa-mono);
+  font-size: 0.76em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .biblio-link,
+.entry-content .biblio-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .biblio-link:hover .ref-pubid,
+.entry-content .biblio-link:hover .ref-pubid {
+  border-color: var(--pdfa-rule-strong);
+  background: var(--pdfa-tint-warm);
+  color: var(--pdfa-link-hover);
+  text-decoration: none;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .biblio-entry em,
+html[data-theme-profile="pdfa"] .entry-content .norm-ref-entry em,
+.entry-content .biblio-entry em,
+.entry-content .norm-ref-entry em {
+  color: var(--pdfa-display-ink);
+  font-family: var(--pdfa-display);
+  font-size: 1.02em;
+  font-style: italic;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .biblio-entry + .note-block,
+.entry-content .biblio-entry + .note-block {
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+  font-size: 0.88em;
+}
+
+/* ---------- Tables, figures, code ---------- */
+
+html[data-theme-profile="pdfa"] .entry-content table,
+.entry-content table {
+  width: 100%;
+  margin: 1.75rem 0;
+  border: 0;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+html[data-theme-profile="pdfa"] .entry-content table th,
+.entry-content table th {
+  padding: 0.7rem 0.8rem;
+  border: 0;
+  border-bottom: 2px solid var(--pdfa-rule-strong);
+  background: var(--pdfa-tint);
+  color: var(--pdfa-display-ink);
+  font-family: var(--pdfa-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+html[data-theme-profile="pdfa"] .entry-content table td,
+.entry-content table td {
+  padding: 0.7rem 0.8rem;
+  border: 0;
+  border-bottom: 1px solid var(--pdfa-rule);
+  vertical-align: top;
+}
+
+html[data-theme-profile="pdfa"] .entry-content table tr:last-child td,
+.entry-content table tr:last-child td {
+  border-bottom-color: transparent;
+}
+
+html[data-theme-profile="pdfa"] .entry-content table td p,
+.entry-content table td p {
+  margin: 0;
+}
+
+html[data-theme-profile="pdfa"] .entry-content figure,
+.entry-content figure {
+  margin: 2rem 0;
+}
+
+html[data-theme-profile="pdfa"] .entry-content figcaption,
+.entry-content figcaption {
+  margin-top: 0.65rem;
+  color: var(--pdfa-soft-ink);
+  font-family: var(--pdfa-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+}
+
+html[data-theme-profile="pdfa"] .entry-content figcaption .caption-label,
+.entry-content figcaption .caption-label {
+  color: var(--pdfa-red);
+}
+
+html[data-theme-profile="pdfa"] .entry-content img,
+.entry-content img {
+  border-radius: 6px;
+}
+
+html[data-theme-profile="pdfa"] .entry-content code,
+html[data-theme-profile="pdfa"] .entry-content pre,
+.entry-content code,
+.entry-content pre {
+  font-family: var(--pdfa-mono);
+}
+
+html[data-theme-profile="pdfa"] .entry-content code,
+.entry-content code {
+  padding: 0.08em 0.32em;
+  border-radius: 4px;
+  background: var(--pdfa-tint);
+  color: var(--pdfa-display-ink);
+  font-size: 0.85em;
+}
+
+html[data-theme-profile="pdfa"] .entry-content pre,
+.entry-content pre {
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--pdfa-rule);
+  border-radius: 10px;
+  background: var(--pdfa-tint);
+  color: var(--pdfa-display-ink);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  overflow-x: auto;
+}
+
+html[data-theme-profile="pdfa"] .entry-content pre code,
+.entry-content pre code {
+  padding: 0;
+  background: transparent;
+  font-size: inherit;
+}
+
+/* ---------- Document cover card ---------- */
+
+html[data-theme-profile="pdfa"] .entry-content .title-section,
+.entry-content .title-section {
+  position: relative;
+  display: block;
+  min-height: 0;
+  margin: 0 0 2rem;
+  padding: clamp(1.75rem, 4.5vw, 3.25rem);
+  border: 0;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 88% 8%, rgba(202, 152, 49, 0.32) 0%, transparent 46%),
+    linear-gradient(132deg, #081b25 0%, #123747 55%, #1d566c 100%);
+  box-shadow: 0 22px 50px rgba(8, 27, 37, 0.22);
+  color: #ffffff;
+  overflow: hidden;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .title-section::before,
+.entry-content .title-section::before {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 36px 36px, 36px 36px;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .title-section::after,
+.entry-content .title-section::after {
+  content: "";
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--pdfa-red) 0 25%,
+    var(--pdfa-green) 25% 50%,
+    var(--pdfa-teal-bright) 50% 75%,
+    var(--pdfa-gold-bright) 75% 100%
+  );
+}
+
+html[data-theme-profile="pdfa"] .entry-content .title-section .cover-doc-id,
+.entry-content .title-section .cover-doc-id {
+  margin: 0 0 1.1rem;
+  color: #f0d18e;
+  font-family: var(--pdfa-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .title-section .cover-title,
+.entry-content .title-section .cover-title {
+  margin: 0;
+  color: #ffffff;
+  font-family: var(--pdfa-display);
+  font-size: clamp(1.95rem, 4vw, 3rem);
+  font-weight: 560;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .title-section .coverpage-stage,
+html[data-theme-profile="pdfa"] .entry-content .title-section .coverpage-maturity,
+.entry-content .title-section .coverpage-stage,
+.entry-content .title-section .coverpage-maturity {
+  padding: 0.32rem 0.62rem;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-family: var(--pdfa-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.entry-content .coverpage-dates,
+.entry-content .cover-page-date,
+.entry-content .coverpage-date {
+  color: rgba(255, 255, 255, 0.76);
+  font-family: var(--pdfa-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.03em;
+}
+
+.entry-content .document-boilerplate {
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.7rem;
+  border: 1px solid var(--pdfa-rule);
+  border-radius: 10px;
+  background: var(--pdfa-paper);
+  color: var(--pdfa-soft-ink);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.entry-content .document-boilerplate a {
+  color: var(--pdfa-link);
+}
+
+/* ---------- Hub link grid ---------- */
+
+html[data-theme-profile="pdfa"] .entry-links-title,
+.entry-links-title {
+  margin: 0 0 0.85rem;
+  color: var(--pdfa-soft-ink);
+  font-family: var(--pdfa-mono);
+  font-size: 0.63rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+html[data-theme-profile="pdfa"] .entry-links,
+.entry-links {
+  gap: 0.75rem;
+  margin: 1.1rem 0 0;
+}
+
+html[data-theme-profile="pdfa"] .entry-link,
+html:not([data-site-runtime]) .entry-links a {
+  padding: 0.95rem 1.05rem;
+  border: 1px solid var(--pdfa-rule);
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--pdfa-display-ink);
+}
+
+html[data-theme-profile="pdfa"] .entry-link:hover,
+html:not([data-site-runtime]) .entry-links a:hover {
+  border-color: var(--pdfa-rule-strong);
+  background: var(--pdfa-tint);
+  box-shadow: none;
+  transform: none;
+}
+
+html[data-theme-profile="pdfa"] .entry-link-type,
+html:not([data-site-runtime]) .entry-links a::before {
+  color: var(--pdfa-soft-ink);
+  font-family: var(--pdfa-mono);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+html[data-theme-profile="pdfa"] .entry-link-title,
+html:not([data-site-runtime]) .entry-links a {
+  color: var(--pdfa-display-ink);
+  font-size: 0.93rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+html[data-theme-profile="pdfa"] .entry-link-arrow,
+html:not([data-site-runtime]) .entry-links a::after {
+  color: var(--pdfa-soft-ink);
+}
+
+html[data-theme-profile="pdfa"] .entry-link:hover .entry-link-arrow,
+html:not([data-site-runtime]) .entry-links a:hover::after {
+  color: var(--pdfa-red);
+}
+
+html[data-theme-profile="pdfa"] .entry-link:hover .entry-link-title,
+html:not([data-site-runtime]) .entry-links a:hover {
+  color: var(--pdfa-display-ink);
+}
+
+/* ---------- On-this-page margin ---------- */
+
+html[data-theme-profile="pdfa"] .on-this-page {
+  top: var(--site-topbar-height);
+  height: calc(100vh - var(--site-topbar-height));
+  padding: 2.5rem 1.35rem 2rem 1.35rem;
+  border-left: 1px solid var(--pdfa-rule);
+  background: var(--pdfa-paper);
+}
+
+html[data-theme-profile="pdfa"] .on-this-page-inner {
+  border-left: 0;
+  padding-left: 0;
+}
+
+html[data-theme-profile="pdfa"] .otp-title {
+  margin: 0 0 0.9rem;
+  color: var(--pdfa-soft-ink);
+  font-family: var(--pdfa-mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+
+html[data-theme-profile="pdfa"] .otp-list {
+  gap: 0.05rem;
+  border-left: 1px solid var(--pdfa-rule);
+}
+
+html[data-theme-profile="pdfa"] .otp-link {
+  margin-left: -1px;
+  padding: 0.34rem 0.35rem 0.34rem 0.8rem;
+  border-left: 2px solid transparent;
+  border-radius: 0;
+  color: var(--pdfa-soft-ink);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+html[data-theme-profile="pdfa"] .otp-level-3 .otp-link {
+  padding-left: 1.35rem;
+  font-size: 0.75rem;
+}
+
+html[data-theme-profile="pdfa"] .otp-link:hover {
+  color: var(--pdfa-display-ink);
+}
+
+html[data-theme-profile="pdfa"] .otp-item.is-active > .otp-link {
+  border-left-color: var(--pdfa-red);
+  color: var(--pdfa-display-ink);
+  font-weight: 600;
+}
+
+/* ---------- Previous / next and footer ---------- */
+
+html[data-theme-profile="pdfa"] .prev-next-card,
+.prev-next a {
+  border: 1px solid var(--pdfa-rule);
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--pdfa-display-ink);
+  font-family: var(--pdfa-sans);
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 0.85rem 1rem;
+}
+
+html[data-theme-profile="pdfa"] .prev-next-card:hover,
+.prev-next a:hover {
+  border-color: var(--pdfa-rule-strong);
+  background: var(--pdfa-tint);
+}
+
+.site-footer,
+html[data-theme-profile="pdfa"] .site-footer {
+  padding: 1.5rem clamp(1rem, 3vw, 1.5rem);
+  border-top: 1px solid var(--pdfa-rule);
+  background: var(--pdfa-paper);
+  color: var(--pdfa-soft-ink);
+  font-family: var(--pdfa-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+}
+
+html:not([data-site-runtime]) .site-footer p {
+  max-width: none;
+  margin: 0 auto;
+  text-align: left;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1279px) {
+  html[data-theme-profile="pdfa"] .site-body.has-toc {
+    grid-template-columns: var(--site-sidebar-width) minmax(0, 1fr);
+  }
+
+  html[data-theme-profile="pdfa"] .on-this-page {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  html[data-theme-profile="pdfa"] .site-sidebar {
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  html[data-theme-profile="pdfa"] .site-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html[data-theme-profile="pdfa"] .site-body.has-toc {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html[data-theme-profile="pdfa"] .site-main {
+    padding: 1.6rem 1.15rem 3rem;
+  }
+
+  html[data-theme-profile="pdfa"] .site-topbar .variant-controls {
+    display: none;
+  }
+
+  html[data-theme-profile="pdfa"] .site-topbar .search-trigger-label,
+  html[data-theme-profile="pdfa"] .site-topbar .search-trigger-key {
+    display: none;
+  }
+
+  html[data-theme-profile="pdfa"] .site-topbar .search-trigger {
+    width: 2.25rem;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 900px) {
+  html:not([data-site-runtime]) .site-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+    padding: 0.9rem;
+  }
+
+  html:not([data-site-runtime]) .site-nav-panel {
+    position: static;
+    top: auto;
+    height: auto;
+    margin: 0;
+  }
+
+  html:not([data-site-runtime]) .site-nav-panel > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.9rem 1rem;
+    border: 0;
+    border-radius: 14px;
+    background: var(--pdfa-rail);
+    color: var(--pdfa-gold-bright);
+    font-family: var(--pdfa-mono);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  html:not([data-site-runtime]) .site-nav-panel > summary::before {
+    color: var(--pdfa-gold-bright);
+  }
+
+  html:not([data-site-runtime]) .site-nav-panel[open] > summary {
+    margin-bottom: 0;
+    border-radius: 14px 14px 0 0;
+  }
+
+  html:not([data-site-runtime]) .site-nav-panel > .site-toc {
+    height: auto;
+    max-height: none;
+    border-radius: 0 0 14px 14px;
+  }
+
+  html:not([data-site-runtime]) .site-toc .site-nav {
+    max-height: 58vh;
+  }
+
+  html:not([data-site-runtime]) main#main-content {
+    padding: 1.6rem 1.1rem 3rem;
+    border-radius: 14px;
+  }
+
+  html:not([data-site-runtime]) .site-header {
+    padding: 0 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme-profile="pdfa"] .entry-link,
+  html[data-theme-profile="pdfa"] .prev-next-card,
+  html:not([data-site-runtime]) .entry-links a,
+  .prev-next a {
+    transition: none;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+
+  html[data-theme-profile="pdfa"] .site-main,
+  html:not([data-site-runtime]) main#main-content {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+}
