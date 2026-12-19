@@ -490,6 +490,18 @@ p.Biblio { /* hanging indent for bibliographic entries */
   --pdfa-gold-bright: #ca9831;
   --pdfa-gold-soft: #fbf3df;
   --pdfa-green: #8b985b;
+  --pdfa-an-bg: #fbeef0;
+  --pdfa-an-fg: #a52c3b;
+  --pdfa-an-border: #f1cdd2;
+  --pdfa-bpg-bg: #f0f4e8;
+  --pdfa-bpg-fg: #5c6c33;
+  --pdfa-bpg-border: #d8e0c4;
+  --pdfa-tn-bg: #fbf3df;
+  --pdfa-tn-fg: #7a5c12;
+  --pdfa-tn-border: #e8d6a8;
+  --pdfa-spec-bg: #e9f3f8;
+  --pdfa-spec-fg: #23607a;
+  --pdfa-spec-border: #c3dcea;
   --pdfa-canvas: #f3f7f9;
   --pdfa-surface: #ffffff;
   --pdfa-surface-alt: #edf4f7;
@@ -529,6 +541,18 @@ html[data-theme-profile="pdfa"][data-theme="dark"] {
   --pdfa-gold: #deb34e;
   --pdfa-gold-soft: rgba(222, 179, 78, 0.14);
   --pdfa-green: #a3b47c;
+  --pdfa-an-bg: rgba(239, 122, 133, 0.14);
+  --pdfa-an-fg: #f2a5ad;
+  --pdfa-an-border: rgba(239, 122, 133, 0.35);
+  --pdfa-bpg-bg: rgba(163, 180, 124, 0.16);
+  --pdfa-bpg-fg: #bbc99a;
+  --pdfa-bpg-border: rgba(163, 180, 124, 0.35);
+  --pdfa-tn-bg: rgba(222, 179, 78, 0.14);
+  --pdfa-tn-fg: #e6c57a;
+  --pdfa-tn-border: rgba(222, 179, 78, 0.32);
+  --pdfa-spec-bg: rgba(139, 200, 223, 0.14);
+  --pdfa-spec-fg: #9ed3e6;
+  --pdfa-spec-border: rgba(139, 200, 223, 0.32);
   --pdfa-canvas: #0a151c;
   --pdfa-surface: #10222d;
   --pdfa-surface-alt: #16303e;
@@ -692,7 +716,11 @@ html[data-theme-profile="pdfa"] .site-topbar .icon {
   stroke: currentColor;
 }
 
-/* ---------- Sidebar / static navigation ---------- */
+/* ---------- Sidebar / contents TOC ---------- */
+
+html[data-theme-profile="pdfa"] {
+  --site-sidebar-width: 320px;
+}
 
 html[data-theme-profile="pdfa"] .site-sidebar {
   background: linear-gradient(180deg, #f8fbfc 0%, #eef5f8 100%);
@@ -705,9 +733,11 @@ html[data-theme-profile="pdfa"][data-theme="dark"] .site-sidebar {
 
 html[data-theme-profile="pdfa"] .sidebar-header {
   border-bottom: 1px solid var(--pdfa-border);
+  padding-bottom: 0.55rem;
 }
 
-html[data-theme-profile="pdfa"] .sidebar-eyebrow {
+html[data-theme-profile="pdfa"] .sidebar-eyebrow,
+.site-toc-eyebrow {
   color: var(--pdfa-gold);
   font-family: "Source Code Pro", ui-monospace, monospace;
   font-size: 0.68rem;
@@ -715,91 +745,163 @@ html[data-theme-profile="pdfa"] .sidebar-eyebrow {
   letter-spacing: 0.15em;
 }
 
-html[data-theme-profile="pdfa"] .nav-tree {
-  border-left: 1px solid var(--pdfa-border);
-}
-
-html[data-theme-profile="pdfa"] .nav-link {
-  border-radius: 8px;
-  color: var(--pdfa-text);
-  font-weight: 500;
-  line-height: 1.35;
-}
-
-html[data-theme-profile="pdfa"] .nav-link:hover {
-  background: var(--pdfa-surface-alt);
-  color: var(--pdfa-teal);
-}
-
-html[data-theme-profile="pdfa"] .nav-item.is-current > .nav-row .nav-link,
-html[data-theme-profile="pdfa"] .nav-link[aria-current="page"] {
-  background: var(--pdfa-surface);
-  color: var(--pdfa-teal);
-  font-weight: 700;
-  box-shadow: inset 3px 0 0 var(--pdfa-red);
-}
-
-html[data-theme-profile="pdfa"] .nav-kind {
-  color: var(--pdfa-gold);
-  font-family: "Source Code Pro", ui-monospace, monospace;
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.09em;
-}
-
-html[data-theme-profile="pdfa"] .nav-toggle,
-html[data-theme-profile="pdfa"] .sidebar-close {
-  color: var(--pdfa-muted);
-}
-
-/* Static sidebar */
-.site-nav {
-  background: var(--pdfa-surface);
+html[data-theme-profile="pdfa"] .sidebar-count,
+.site-toc-count {
   border: 1px solid var(--pdfa-border);
+  background: var(--pdfa-surface);
+  color: var(--pdfa-muted);
+  font-family: "Source Code Pro", ui-monospace, monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.02em;
+}
+
+html[data-theme-profile="pdfa"] .sidebar-filter-input,
+.site-toc-input {
+  border-color: var(--pdfa-border);
+  background: var(--pdfa-surface);
+  color: var(--pdfa-text);
+  border-radius: 9px;
+}
+
+html[data-theme-profile="pdfa"] .sidebar-filter-input::placeholder,
+.site-toc-input::placeholder { color: var(--pdfa-muted); }
+html[data-theme-profile="pdfa"] .sidebar-filter-input:focus-visible,
+.site-toc-input:focus-visible { outline-color: var(--pdfa-teal-bright); }
+html[data-theme-profile="pdfa"] .sidebar-filter-icon,
+.site-toc-filter-icon { stroke: var(--pdfa-muted); }
+html[data-theme-profile="pdfa"] .sidebar-filter-clear { color: var(--pdfa-muted); }
+html[data-theme-profile="pdfa"] .sidebar-filter-clear:hover {
+  background: var(--pdfa-surface-alt);
+  color: var(--pdfa-ink);
+}
+html[data-theme-profile="pdfa"] .sidebar-empty,
+.site-toc-empty { color: var(--pdfa-muted); }
+
+/* Static contents card */
+.site-toc {
+  background: var(--pdfa-surface);
+  border-color: var(--pdfa-border);
   border-radius: var(--pdfa-radius);
   box-shadow: 0 1px 2px rgba(13, 32, 43, 0.04);
-  padding: 0.8rem;
-  font-size: 0.875rem;
 }
-
-.site-nav ul {
-  list-style: none;
-  margin: 0;
-  padding-left: 0.85rem;
+.site-toc-head { padding: 0.8rem 0.85rem 0.5rem; }
+.site-toc-filter { padding: 0 0.7rem 0.6rem; }
+.site-toc-filter-icon {
+  left: 1.08rem;
+  width: 13px;
+  height: 13px;
 }
+.site-toc-count { border-radius: 999px; }
 
-.site-nav > ul {
-  padding-left: 0;
-}
-
-.site-nav > ul > li > ul {
-  border-left: 1px solid var(--pdfa-border);
-}
-
-.site-nav li {
-  margin: 0.12rem 0;
-}
-
-.site-nav a {
-  display: block;
-  padding: 0.35rem 0.55rem;
-  border-radius: 8px;
-  color: var(--pdfa-text);
-  line-height: 1.35;
-  text-decoration: none;
-  transition: background-color 0.12s ease, color 0.12s ease;
-}
-
-.site-nav a:hover {
-  background: var(--pdfa-surface-alt);
-  color: var(--pdfa-teal);
-}
-
-.site-nav a[aria-current="page"] {
-  background: var(--pdfa-surface-alt);
+/* Navigation rows (SPA + static share the same class names) */
+html[data-theme-profile="pdfa"] .site-sidebar .nav-row:hover,
+.site-nav .nav-row:hover { background: var(--pdfa-surface-alt); }
+html[data-theme-profile="pdfa"] .site-sidebar .nav-link,
+html[data-theme-profile="pdfa"] .site-sidebar .nav-label,
+.site-nav .nav-link,
+.site-nav .nav-label { color: var(--pdfa-text); }
+html[data-theme-profile="pdfa"] .site-sidebar .nav-link:hover,
+.site-nav .nav-link:hover { color: var(--pdfa-teal); }
+html[data-theme-profile="pdfa"] .site-sidebar .nav-link[aria-current="page"],
+.site-nav .nav-link[aria-current="page"] {
+  background: var(--pdfa-surface);
   color: var(--pdfa-teal);
   font-weight: 700;
   box-shadow: inset 3px 0 0 var(--pdfa-red);
+}
+html[data-theme-profile="pdfa"] .site-sidebar .is-current > .nav-row > .nav-link[aria-current="page"],
+.site-nav .is-current > .nav-row > .nav-link[aria-current="page"] { background: var(--pdfa-surface); }
+html[data-theme-profile="pdfa"] .site-sidebar .is-active-trail > .nav-row > .nav-link .nav-link-text,
+html[data-theme-profile="pdfa"] .site-sidebar .is-current > .nav-row > .nav-link .nav-link-text,
+.site-nav .is-active-trail > .nav-row > .nav-link .nav-link-text,
+.site-nav .is-active-trail > .nav-branch > .nav-summary > .nav-link .nav-link-text,
+.site-nav .is-current > .nav-row > .nav-link .nav-link-text,
+.site-nav .is-current > .nav-branch > .nav-summary > .nav-link .nav-link-text {
+  color: var(--pdfa-teal);
+  font-weight: 650;
+}
+
+/* Type badges */
+html[data-theme-profile="pdfa"] .site-sidebar .nav-badge,
+.site-nav .nav-badge {
+  border: 1px solid transparent;
+  background: var(--pdfa-surface-alt);
+  color: var(--pdfa-muted);
+  font-family: "Source Code Pro", ui-monospace, monospace;
+}
+html[data-theme-profile="pdfa"] .site-sidebar .nav-badge-num,
+.site-nav .nav-badge-num {
+  border-color: var(--pdfa-border);
+  background: transparent;
+  color: var(--pdfa-muted);
+}
+.nav-item[data-doctype="application-note"] .nav-badge {
+  background: var(--pdfa-an-bg);
+  color: var(--pdfa-an-fg);
+  border-color: var(--pdfa-an-border);
+}
+.nav-item[data-doctype="best-practice-guide"] .nav-badge {
+  background: var(--pdfa-bpg-bg);
+  color: var(--pdfa-bpg-fg);
+  border-color: var(--pdfa-bpg-border);
+}
+.nav-item[data-doctype="technical-note"] .nav-badge {
+  background: var(--pdfa-tn-bg);
+  color: var(--pdfa-tn-fg);
+  border-color: var(--pdfa-tn-border);
+}
+.nav-item[data-doctype="specification"] .nav-badge,
+.nav-item[data-doctype="international-standard"] .nav-badge {
+  background: var(--pdfa-spec-bg);
+  color: var(--pdfa-spec-fg);
+  border-color: var(--pdfa-spec-border);
+}
+
+/* Metadata line, counts and groups */
+html[data-theme-profile="pdfa"] .site-sidebar .nav-meta,
+.site-nav .nav-meta {
+  color: var(--pdfa-muted);
+  font-family: "Source Sans 3", system-ui, sans-serif;
+}
+.nav-status { color: var(--pdfa-muted); }
+.nav-status[data-status="published"]::before { background: var(--pdfa-green); }
+.nav-status[data-status="draft"]::before,
+.nav-status[data-status="prerelease"]::before,
+.nav-status[data-status="pre-release"]::before { background: var(--pdfa-gold-bright); }
+html[data-theme-profile="pdfa"] .site-sidebar .nav-count,
+.site-nav .nav-count {
+  border-color: var(--pdfa-border);
+  background: var(--pdfa-surface-alt);
+  color: var(--pdfa-muted);
+}
+html[data-theme-profile="pdfa"] .site-sidebar .nav-kind,
+.site-nav .nav-kind { color: var(--pdfa-gold); }
+html[data-theme-profile="pdfa"] .site-sidebar .nav-group-label,
+.site-nav .nav-group-label {
+  border-top-color: var(--pdfa-border);
+  color: var(--pdfa-muted);
+  font-family: "Source Code Pro", ui-monospace, monospace;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+html[data-theme-profile="pdfa"] .site-sidebar .nav-group-count,
+.site-nav .nav-group-count {
+  color: var(--pdfa-muted);
+  font-family: "Source Code Pro", ui-monospace, monospace;
+}
+html[data-theme-profile="pdfa"] .site-sidebar .nav-toggle,
+.site-nav .nav-chevron { color: var(--pdfa-muted); }
+html[data-theme-profile="pdfa"] .site-sidebar .nav-toggle:hover {
+  background: var(--pdfa-surface-alt);
+  color: var(--pdfa-teal);
+}
+html[data-theme-profile="pdfa"] .site-sidebar .nav-children,
+.site-nav .nav-children { border-left-color: var(--pdfa-border); }
+
+@media (min-width: 901px) {
+  .site-layout {
+    grid-template-columns: minmax(17.5rem, 20rem) minmax(0, 1fr);
+  }
 }
 
 /* ---------- Breadcrumbs and reading chrome ---------- */
@@ -1459,18 +1561,6 @@ html:not([data-site-runtime]) .entry-links a:hover::after {
   color: var(--pdfa-red);
 }
 
-.site-nav::before {
-  content: "Contents";
-  display: block;
-  padding: 0.35rem 0.55rem 0.6rem;
-  color: var(--pdfa-gold);
-  font-family: "Source Code Pro", ui-monospace, monospace;
-  font-size: 0.66rem;
-  font-weight: 650;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-}
-
 /* Static document pages already show the branded cover card; avoid duplicate title */
 .site-entry:has(.title-section) > .entry-title {
   display: none;
@@ -1611,10 +1701,9 @@ html[data-theme-profile="pdfa"] .reading-progress-bar {
   align-self: start;
 }
 
-.site-nav-panel > .site-nav {
+.site-nav-panel > .site-toc {
   position: static;
-  max-height: calc(100vh - 6.5rem);
-  overflow: auto;
+  display: block;
 }
 
 .site-nav-panel > summary {
@@ -1661,7 +1750,7 @@ html[data-theme-profile="pdfa"] .reading-progress-bar {
     border-bottom-right-radius: 0;
   }
 
-  .site-nav-panel[open] > .site-nav {
+  .site-nav-panel[open] > .site-toc {
     border-top-left-radius: 0;
     border-top-right-radius: 0;
   }
@@ -1678,6 +1767,18 @@ html[data-theme-profile="pdfa"] .reading-progress-bar {
     --pdfa-gold: #deb34e;
     --pdfa-gold-soft: rgba(222, 179, 78, 0.14);
     --pdfa-green: #a3b47c;
+    --pdfa-an-bg: rgba(239, 122, 133, 0.14);
+    --pdfa-an-fg: #f2a5ad;
+    --pdfa-an-border: rgba(239, 122, 133, 0.35);
+    --pdfa-bpg-bg: rgba(163, 180, 124, 0.16);
+    --pdfa-bpg-fg: #bbc99a;
+    --pdfa-bpg-border: rgba(163, 180, 124, 0.35);
+    --pdfa-tn-bg: rgba(222, 179, 78, 0.14);
+    --pdfa-tn-fg: #e6c57a;
+    --pdfa-tn-border: rgba(222, 179, 78, 0.32);
+    --pdfa-spec-bg: rgba(139, 200, 223, 0.14);
+    --pdfa-spec-fg: #9ed3e6;
+    --pdfa-spec-border: rgba(139, 200, 223, 0.32);
     --pdfa-canvas: #0a151c;
     --pdfa-surface: #10222d;
     --pdfa-surface-alt: #16303e;
@@ -1695,7 +1796,7 @@ html[data-theme-profile="pdfa"] .reading-progress-bar {
 }
 
 /* Ensure details-wrapped static navigation is visible on desktop. */
-.site-nav-panel > .site-nav {
+.site-nav-panel > .site-toc {
   display: block;
 }
 
@@ -1704,17 +1805,17 @@ html[data-theme-profile="pdfa"] .reading-progress-bar {
     display: none;
   }
 
-  .site-nav-panel > .site-nav {
+  .site-nav-panel > .site-toc {
     display: block;
   }
 }
 
 @media (max-width: 900px) {
-  .site-nav-panel:not([open]) > .site-nav {
+  .site-nav-panel:not([open]) > .site-toc {
     display: none;
   }
 
-  .site-nav-panel[open] > .site-nav {
+  .site-nav-panel[open] > .site-toc {
     display: block;
   }
 }
@@ -1774,12 +1875,6 @@ html[data-theme-profile="pdfa"] .entry-content pre,
   padding: 1rem 1.15rem;
   border-radius: 10px;
   border: 1px solid var(--pdfa-border);
-}
-
-@media (max-width: 900px) {
-  .site-nav-panel > .site-nav::before {
-    display: none;
-  }
 }
 
 @media print {
