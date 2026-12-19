@@ -485,13 +485,13 @@ p.Biblio { /* hanging indent for bibliographic entries */
 :root {
   --pdfa-ink: #0d202b;
   --pdfa-teal: #2f657d;
-  --pdfa-teal-bright: #4992b2;
-  --pdfa-red: #c63a49;
+  --pdfa-teal-bright: #4891af;
+  --pdfa-red: #d03f4e;
   --pdfa-red-soft: #fbeef0;
   --pdfa-gold: #806013;
   --pdfa-gold-bright: #ca9831;
   --pdfa-gold-soft: #fbf3df;
-  --pdfa-green: #6f7f49;
+  --pdfa-green: #8b985b;
   --pdfa-canvas: #f3f7f9;
   --pdfa-surface: #ffffff;
   --pdfa-surface-alt: #edf4f7;
