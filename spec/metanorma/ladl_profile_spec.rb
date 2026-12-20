@@ -12,7 +12,7 @@ RSpec.describe "the PDFA LADL label profile" do
   end
 
   it "loads the PdfaTaste label style" do
-    profile = Kaleidl.load_profile(path)
+    profile = Kaleidl.load_profile(path).to_h
     style = profile["instances"].find { |i| i["type"] == "LabelStyle" }
     expect(style["properties"]["name"]).to eq("PdfaTaste Label Style")
     expect(style["properties"]["labellers"]).not_to be_empty
