@@ -1354,6 +1354,8 @@ html[data-theme-profile="pdfa"] .site-shell .breadcrumb-list li::marker,
 html[data-theme-profile="pdfa"] .site-shell .breadcrumb-list li::before,
 .site-nav li::marker,
 .site-nav li::before,
+.otp-list li::marker,
+.otp-list li::before,
 .entry-links li::marker,
 .entry-links li::before,
 .breadcrumb ol li::marker,
@@ -1451,19 +1453,40 @@ html[data-theme-profile="pdfa"] .entry-content .title-section .cover-title .subt
 }
 
 html[data-theme-profile="pdfa"] .entry-content .title-section .coverpage-stage-block,
-.entry-content .title-section .coverpage-stage-block {
+.entry-content .title-section .coverpage-stage-block,
+html[data-theme-profile="pdfa"] .entry-content .title-section .coverpage-dates,
+.entry-content .title-section .coverpage-dates {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem;
-  margin-top: 1.4rem;
   padding: 0;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .title-section .coverpage-stage-block,
+.entry-content .title-section .coverpage-stage-block {
+  margin-top: 1.4rem;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .title-section .coverpage-dates,
+.entry-content .title-section .coverpage-dates {
+  margin-top: 0.6rem;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .title-section .coverpage-stage-block p,
+.entry-content .title-section .coverpage-stage-block p {
+  margin: 0;
+  display: flex;
 }
 
 html[data-theme-profile="pdfa"] .entry-content .title-section .coverpage-stage,
 .entry-content .title-section .coverpage-stage,
 html[data-theme-profile="pdfa"] .entry-content .title-section .coverpage-maturity,
-.entry-content .title-section .coverpage-maturity {
+.entry-content .title-section .coverpage-maturity,
+html[data-theme-profile="pdfa"] .entry-content .title-section .coverpage-date,
+.entry-content .title-section .coverpage-date {
+  display: inline-flex;
+  align-items: center;
   padding: 0.35rem 0.65rem;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.12);
@@ -1476,9 +1499,7 @@ html[data-theme-profile="pdfa"] .entry-content .title-section .coverpage-maturit
   text-transform: uppercase;
 }
 
-.entry-content .coverpage-dates,
-.entry-content .cover-page-date,
-.entry-content .coverpage-date {
+.entry-content .cover-page-date {
   color: var(--pdfa-muted);
   font-family: "Source Code Pro", ui-monospace, monospace;
   font-size: 0.75rem;
@@ -2253,6 +2274,10 @@ html:not([data-site-runtime]) .site-layout {
   padding: 0;
   min-height: calc(100vh - var(--site-topbar-height));
   background: var(--pdfa-paper);
+}
+
+html:not([data-site-runtime]) .site-layout.has-toc {
+  grid-template-columns: var(--site-sidebar-width) minmax(0, 1fr) var(--site-toc-width);
 }
 
 html:not([data-site-runtime]) main#main-content {
@@ -3294,10 +3319,47 @@ html[data-theme-profile="pdfa"] .entry-content .title-section .cover-title,
   letter-spacing: -0.02em;
 }
 
+html[data-theme-profile="pdfa"] .entry-content .title-section .coverpage-meta,
+.entry-content .title-section .coverpage-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+  padding: 0;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .title-section .coverpage-meta > .coverpage-stage-block,
+.entry-content .title-section .coverpage-meta > .coverpage-stage-block,
+html[data-theme-profile="pdfa"] .entry-content .title-section .coverpage-meta > .coverpage-dates,
+.entry-content .title-section .coverpage-meta > .coverpage-dates {
+  margin-top: 0;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .title-section .coverpage-stage-block p,
+.entry-content .title-section .coverpage-stage-block p {
+  margin: 0;
+  display: flex;
+}
+
+html[data-theme-profile="pdfa"] .entry-content .title-section .coverpage-dates,
+.entry-content .title-section .coverpage-dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+  padding: 0;
+}
+
 html[data-theme-profile="pdfa"] .entry-content .title-section .coverpage-stage,
 html[data-theme-profile="pdfa"] .entry-content .title-section .coverpage-maturity,
+html[data-theme-profile="pdfa"] .entry-content .title-section .coverpage-date,
 .entry-content .title-section .coverpage-stage,
-.entry-content .title-section .coverpage-maturity {
+.entry-content .title-section .coverpage-maturity,
+.entry-content .title-section .coverpage-date {
+  display: inline-flex;
+  align-items: center;
   padding: 0.32rem 0.62rem;
   border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 999px;
@@ -3307,11 +3369,10 @@ html[data-theme-profile="pdfa"] .entry-content .title-section .coverpage-maturit
   font-size: 0.62rem;
   font-weight: 600;
   letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
-.entry-content .coverpage-dates,
-.entry-content .cover-page-date,
-.entry-content .coverpage-date {
+.entry-content .cover-page-date {
   color: rgba(255, 255, 255, 0.76);
   font-family: var(--pdfa-mono);
   font-size: 0.7rem;
@@ -3457,6 +3518,35 @@ html[data-theme-profile="pdfa"] .otp-item.is-active > .otp-link {
   font-weight: 600;
 }
 
+html[data-theme-profile="pdfa"] .on-this-page-inline {
+  border-color: var(--pdfa-rule);
+  background: var(--pdfa-sheet);
+}
+
+html[data-theme-profile="pdfa"] .on-this-page-inline .otp-inline-summary {
+  color: var(--pdfa-display-ink);
+}
+
+html[data-theme-profile="pdfa"] .on-this-page-inline .otp-title {
+  margin: 0;
+  color: var(--pdfa-soft-ink);
+}
+
+html[data-theme-profile="pdfa"] .on-this-page-inline .otp-inline-count {
+  background: var(--pdfa-tint);
+  color: var(--pdfa-soft-ink);
+}
+
+html[data-theme-profile="pdfa"] .on-this-page-inline .otp-list {
+  border-left: 0;
+  border-top-color: var(--pdfa-rule);
+}
+
+html[data-theme-profile="pdfa"] .on-this-page-inline .otp-link {
+  margin-left: 0;
+  padding-left: 0.6rem;
+}
+
 /* ---------- Previous / next and footer ---------- */
 
 html[data-theme-profile="pdfa"] .prev-next-card,
@@ -3497,8 +3587,12 @@ html:not([data-site-runtime]) .site-footer p {
 
 /* ---------- Responsive ---------- */
 
-@media (max-width: 1279px) {
+@media (max-width: 1199px) {
   html[data-theme-profile="pdfa"] .site-body.has-toc {
+    grid-template-columns: var(--site-sidebar-width) minmax(0, 1fr);
+  }
+
+  html:not([data-site-runtime]) .site-layout.has-toc {
     grid-template-columns: var(--site-sidebar-width) minmax(0, 1fr);
   }
 
@@ -3543,7 +3637,8 @@ html:not([data-site-runtime]) .site-footer p {
 }
 
 @media (max-width: 900px) {
-  html:not([data-site-runtime]) .site-layout {
+  html:not([data-site-runtime]) .site-layout,
+  html:not([data-site-runtime]) .site-layout.has-toc {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.9rem;
     padding: 0.9rem;
