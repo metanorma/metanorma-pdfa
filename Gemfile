@@ -12,6 +12,3 @@ gemspec
 gem "metanorma-plugin-lutaml", "~> 0.7.116"
 gem "metanorma-plugin-plantuml", "~> 1.0.17"
 
-# The config-driven collection pipeline (`metanorma-document collection
-# validate|plan|build`) — released in 0.5.42.
-gem "metanorma-document", "~> 0.5.42"
