@@ -26,25 +26,25 @@ RSpec.describe "PDFA bibliography style configuration" do
     expect(overrides).to include(":biblio-tag-display: true")
   end
 
-  it "declares a CitationStyle instance that follows ISO 690 for standards" do
+  it "keeps the designation in the reference tag, not inside the " \
+     "composition" do
     yaml = YAML.load_file(style)
     expect(yaml["name"]).to include("PDF Association")
     expect(yaml["extends"]).to eq "author-date"
-    # No standard=>report remap: ISO 690:2021 8.11.1 keeps the standard
-    # kind, whose designation leads the title inside the emphasis.
-    expect(yaml["types"]).to be_nil
-    standard = yaml["perType"].find { |t| t["type"] == "standard" }
-    expect(standard).not_to be_nil
-    expect(standard["template"]).not_to include("numeration")
-    expect(standard["template"]).not_to include("identifier")
-    expect(standard["creatorFallback"]).to eq "publisher_name"
+    # A standard's designation is the biblio-tag ahead of the
+    # formattedref; the composition renders through the report form and
+    # never repeats it (the Adobe docidentifier is a relaton catalogue
+    # key, not a designation printed on the publication).
+    expect(yaml["types"]).to eq("standard" => "report")
+    expect(yaml["perType"].map { |t| t["type"] }).not_to include("standard")
     report = yaml["perType"].find { |t| t["type"] == "report" }
     expect(report["template"]).not_to include("numeration")
     expect(report["template"]).not_to include("identifier")
+    expect(report["creatorFallback"]).to eq "publisher_name"
   end
 
-  it "composes an Adobe standard per ISO 690: organization creator, " \
-     "designation leading the title" do
+  it "composes an Adobe publication per ISO 690: organisation creator, " \
+     "title, publisher, date — no catalogue identifier in the reference" do
     item = Relaton::Bib::Item.from_yaml(<<~YAML)
       id: pdf-reference-1.2
       type: standard
@@ -72,9 +72,9 @@ RSpec.describe "PDFA bibliography style configuration" do
       .render(item)
     expect(out).to start_with("ADOBE SYSTEMS INCORPORATED (Adobe). ")
     expect(out).to include(
-      "<em>Adobe Publication pdf-reference-1.2 PDF Reference: " \
-      "Adobe Portable Document Format, Version 1.2</em>",
+      "<em>PDF Reference: Adobe Portable Document Format, Version 1.2</em>",
     )
+    expect(out).not_to include("Adobe Publication pdf-reference-1.2")
     expect(out).not_to include("Report no.")
   end
 end
