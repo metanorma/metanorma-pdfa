@@ -1,16 +1,12 @@
 # The PDF Association's CitationStyle instance (relaton-render 3.x).
 # Mirrors the IsoDoc presentation style: presentation markup in the
-# title/uri slots, no identifier repeated inside the reference
-# composition (the biblio-tag carries it), no report number: a standard
-# is cited by its title, then publisher/date as appropriate — the Adobe
-# references are standards with a slug/number identifier, and PDFa
-# presents them by title rather than "Report no. XXX".
+# title/uri slots, no report number, and the ISO 690:2021 8.11.1 form
+# for standards: the designation leads the title inside the emphasis
+# and the standardisation organization is the creator. The reference
+# tag is the author-supplied label (biblio-tag-display); the composition
+# follows ISO 690 on its own.
 name: "PDF Association (ISO 690, presentation markup)"
 extends: author-date
-# A standard's designation is the biblio-tag ahead of the formattedref;
-# the composition renders it through the report form and never repeats it
-types:
-  standard: report
 scheme:
   locale:
     availableAt: "Available at:"
@@ -22,6 +18,12 @@ templates:
 perType:
   - type: monograph
     template: "{{creator}}. {{title}}. {{edition}}. {{series}}. {{production}}, {{date}}. {{location}}."
+  # 8.11.1 standards: the designation leads the title; the publisher
+  # names the creator when the record names no author — the standard's
+  # standardisation organization (8.11)
+  - type: standard
+    template: "{{creator}}. {{title}}. {{edition}}. {{production}}, {{date}}. {{series}}. {{extent}}. {{location}}."
+    creatorFallback: publisher_name
   # 8.11 reports: the series follows the date, as the standard's examples
   # cite it; the numeration and the pages cited follow (7.9)
   - type: report
