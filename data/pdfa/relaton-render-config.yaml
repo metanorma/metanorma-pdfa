@@ -1,12 +1,19 @@
 # The PDF Association's CitationStyle instance (relaton-render 3.x).
 # Mirrors the IsoDoc presentation style: presentation markup in the
-# title/uri slots, no report number, and the ISO 690:2021 8.11.1 form
-# for standards: the designation leads the title inside the emphasis
-# and the standardisation organization is the creator. The reference
-# tag is the author-supplied label (biblio-tag-display); the composition
-# follows ISO 690 on its own.
+# title/uri slots, and the designation is the reference tag (the
+# author's display label via biblio-tag-display) ahead of the
+# formattedref — the composition renders through the report form and
+# never repeats the identifier or a "Report no." numeration. A record
+# with no author takes its publisher as creator (ISO 690 7.2: publisher
+# is a creator role).
 name: "PDF Association (ISO 690, presentation markup)"
 extends: author-date
+# A standard's designation is the biblio-tag ahead of the formattedref;
+# the composition renders it through the report form and never repeats
+# it. The Adobe records' docidentifier ("Adobe Publication <slug>") is a
+# relaton catalogue key, not a designation printed on the publication.
+types:
+  standard: report
 scheme:
   locale:
     availableAt: "Available at:"
@@ -18,16 +25,12 @@ templates:
 perType:
   - type: monograph
     template: "{{creator}}. {{title}}. {{edition}}. {{series}}. {{production}}, {{date}}. {{location}}."
-  # 8.11.1 standards: the designation leads the title; the publisher
-  # names the creator when the record names no author — the standard's
-  # standardisation organization (8.11)
-  - type: standard
-    template: "{{creator}}. {{title}}. {{edition}}. {{production}}, {{date}}. {{series}}. {{extent}}. {{location}}."
-    creatorFallback: publisher_name
-  # 8.11 reports: the series follows the date, as the standard's examples
-  # cite it; the numeration and the pages cited follow (7.9)
+  # 8.11 reports (and standards, remapped above): the series follows the
+  # date, as the standard's examples cite it; the numeration and the
+  # pages cited follow (7.9)
   - type: report
     template: "{{creator}}. {{title}}. {{edition}}. {{production}}, {{date}}. {{series}}. {{extent}}. {{location}}."
+    creatorFallback: publisher_name
   - type: continuing
     template: "{{creator}}. {{title}}. {{componentPart}}. {{medium}}. {{edition}}. {{production}}, {{date}}. {{extent}}. {{location}}."
   # 8.3 a component part of a monograph
