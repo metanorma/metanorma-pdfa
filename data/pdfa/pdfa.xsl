@@ -727,12 +727,16 @@
 		<xsl:attribute name="margin-top">2mm</xsl:attribute>
 		<xsl:attribute name="margin-bottom">2mm</xsl:attribute>
 		<xsl:attribute name="padding">1mm</xsl:attribute>
+		<xsl:attribute name="text-indent">0mm</xsl:attribute>
 		<xsl:if test="ancestor::mn:li">
 			<xsl:attribute name="margin-left">8.5mm</xsl:attribute> <!-- List item notes need larger left indent to align with list item body, not bullet -->
 		</xsl:if>
 		<xsl:if test="ancestor::mn:bibitem">
 			<xsl:attribute name="keep-with-previous">always</xsl:attribute> <!-- keep biblio notes with their bibliographic reference -->
 			<xsl:attribute name="margin-left">8.5mm</xsl:attribute> <!-- Biblio notes need larger left indent to align with hanging para -->
+		</xsl:if>
+		<xsl:if test="preceding-sibling::*[1][self::mn:fmt-title]"><!-- if note immediately after title -->
+			<xsl:attribute name="margin-left">0mm</xsl:attribute>
 		</xsl:if>
 	</xsl:template>
 
@@ -742,9 +746,12 @@
 
 	<!-- See https://www.metanorma.org/author/topics/blocks/admonitions/ -->
 	<xsl:template match="mn:admonition">
-		<fo:block margin-left="3mm" margin-right="2mm" padding="1mm" margin-top="2mm" margin-bottom="2mm" font-style="normal" font-size="{$small-text-reduction}" role="Note">
+		<fo:block margin-left="3mm" margin-right="2mm" padding="1mm" margin-top="2mm" margin-bottom="2mm" font-style="normal" text-indent="0mm" font-size="{$small-text-reduction}" role="Note">
 			<xsl:attribute name="border-left-width">4pt</xsl:attribute>
 			<xsl:attribute name="border-left-style">solid</xsl:attribute>
+			<xsl:if test="ancestor::mn:bibitem and ancestor::mn:references[@normative = 'false']">
+				<xsl:attribute name="margin-left">0.5mm</xsl:attribute>
+			</xsl:if>
 			<xsl:choose>
 				<xsl:when test="@type = 'tip'">
 					<xsl:attribute name="background-color">rgb(227,242,255)</xsl:attribute>
