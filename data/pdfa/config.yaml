@@ -43,26 +43,32 @@ base-override:
     Times New Roman: [400, 700]
 
 doctypes:
+# PDF Association publications refer to withdrawn standards without ISO's
+# mandated "Withdrawn." / "Cancelled and replaced by ..." status footnotes.
 - taste: specification # Specification # The name goes into i18n.yaml
   base: standard
   abbrev: SPEC
   override-attributes:
   - presentation-metadata-color-secondary: '#4891af' # PDFa logo blue - insufficient contrast for WCAG Level AA
+  - biblio-status-notes: false
 - taste: application-note # Application Note
   base: report
   abbrev: AN
   override-attributes:
   - presentation-metadata-color-secondary: '#ca9831' # PDFa logo yellow - insufficient contrast for WCAG Level AA
+  - biblio-status-notes: false
 - taste: technical-note # Technical Note
   base: report
   abbrev: TN
   override-attributes:
   - presentation-metadata-color-secondary: '#ca9831' # PDFa logo yellow - insufficient contrast for WCAG Level AA
+  - biblio-status-notes: false
 - taste: best-practice-guide # Best Practice Guide
   base: report
   abbrev: BPG
   override-attributes:
   - presentation-metadata-color-secondary: '#4891af' # PDFa logo blue - insufficient contrast for WCAG Level AA
+  - biblio-status-notes: false
 
 stages:
   - taste: draft

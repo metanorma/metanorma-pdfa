@@ -26,6 +26,15 @@ RSpec.describe "PDFA bibliography style configuration" do
     expect(overrides).to include(":biblio-tag-display: true")
   end
 
+  it "suppresses ISO status footnotes in every document doctype" do
+    config.doctypes.each do |d|
+      _, overrides = base.build_all_attribute_overrides(
+        [":doctype: #{d.taste}"],
+      )
+      expect(overrides).to include(":biblio-status-notes: false")
+    end
+  end
+
   it "keeps the designation in the reference tag, not inside the " \
      "composition" do
     yaml = YAML.load_file(style)
