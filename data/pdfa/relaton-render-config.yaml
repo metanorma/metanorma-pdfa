@@ -5,7 +5,8 @@
 # formattedref — the composition renders through the report form and
 # never repeats the identifier or a "Report no." numeration. A record
 # with no author takes its publisher as creator (ISO 690 7.2: publisher
-# is a creator role).
+# is a creator role). The availability phrase keeps the ISO 690 7.12
+# wording "Available from:" (the language pack default).
 name: "PDF Association (ISO 690, presentation markup)"
 extends: author-date
 # A standard's designation is the biblio-tag ahead of the formattedref;
@@ -14,9 +15,6 @@ extends: author-date
 # relaton catalogue key, not a designation printed on the publication.
 types:
   standard: report
-scheme:
-  locale:
-    availableAt: "Available at:"
 templates:
   titleOpen: "<em>"
   titleClose: "</em>"

@@ -56,6 +56,9 @@ RSpec.describe "PDFA bibliography style configuration" do
       - content: Adobe Publication pdf-reference-1.2
         type: ADOBE
         primary: true
+      source:
+      - type: website
+        content: https://www.adobe.com/pdfreference1.2.pdf
       date:
       - type: published
         from: '1996'
@@ -75,6 +78,8 @@ RSpec.describe "PDFA bibliography style configuration" do
       "<em>PDF Reference: Adobe Portable Document Format, Version 1.2</em>",
     )
     expect(out).not_to include("Adobe Publication pdf-reference-1.2")
+    expect(out).to include("Available from: ")
+    expect(out).not_to include("Available at:")
     expect(out).not_to include("Report no.")
   end
 end
