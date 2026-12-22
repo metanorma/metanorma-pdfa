@@ -76,6 +76,15 @@ jobs:
           ruby-version: "4.1"
           bundler-cache: true
 
+      # Gemfile.lock is gitignored; the bundler cache restores the last
+      # generated lock, pinning earlier dependency releases. Drop it so the
+      # lockless build resolves the current releases (metanorma/ci#584).
+      - name: Fresh resolve in lockless repository
+        if: steps.guard.outputs.ready == 'true'
+        run: |
+          rm -f Gemfile.lock
+          bundle install
+
       - name: Validate rendering configuration
         if: steps.guard.outputs.ready == 'true'
         run: ruby scripts/validate-config validate
