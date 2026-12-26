@@ -89,8 +89,16 @@ jobs:
         if: steps.guard.outputs.ready == 'true'
         run: ruby scripts/validate-config validate
 
+      # Crossref throttles the concurrent DOI lookups coming from one runner
+      # IP; a throttled answer raises Relaton::RequestError, which the
+      # metanorma error policy reports as STANDOC_40 and fails the document
+      # compile on. One lookup at a time keeps the requests under the limit;
+      # relaton documents RELATON_FETCH_PARALLEL as the fetch_async thread
+      # pool override.
       - name: Build PDFA collection sites
         if: steps.guard.outputs.ready == 'true'
+        env:
+          RELATON_FETCH_PARALLEL: "1"
         run: |
           bundle exec metanorma-document collection build \
             --config rendering.yml \
