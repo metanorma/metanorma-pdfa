@@ -73,15 +73,32 @@ jobs:
         if: steps.guard.outputs.ready == 'true'
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "4.0.7"
+          ruby-version: "4.1"
           bundler-cache: true
+
+      # Gemfile.lock is gitignored; the bundler cache restores the last
+      # generated lock, pinning earlier dependency releases. Drop it so the
+      # lockless build resolves the current releases (metanorma/ci#584).
+      - name: Fresh resolve in lockless repository
+        if: steps.guard.outputs.ready == 'true'
+        run: |
+          rm -f Gemfile.lock
+          bundle install
 
       - name: Validate rendering configuration
         if: steps.guard.outputs.ready == 'true'
         run: ruby scripts/validate-config validate
 
+      # Crossref throttles the concurrent DOI lookups coming from one runner
+      # IP; a throttled answer raises Relaton::RequestError, which the
+      # metanorma error policy reports as STANDOC_40 and fails the document
+      # compile on. One lookup at a time keeps the requests under the limit;
+      # relaton documents RELATON_FETCH_PARALLEL as the fetch_async thread
+      # pool override.
       - name: Build PDFA collection sites
         if: steps.guard.outputs.ready == 'true'
+        env:
+          RELATON_FETCH_PARALLEL: "1"
         run: |
           bundle exec metanorma-document collection build \
             --config rendering.yml \
