@@ -33,7 +33,8 @@ loads.
 
 The PDF Association documentation site is described by the static,
 data-only configuration in `rendering.yml`, using the collection and site
-rendering model of `metanorma-document`. There is no custom site build script
+rendering model of Metanorma's document collection
+(`metanorma collection`). There is no custom site build script
 in this repository.
 
 `rendering.yml` declares:
@@ -73,7 +74,7 @@ ruby scripts/validate-config selftest
 === Building the site
 
 The site build is driven solely by `rendering.yml` through the
-`metanorma-document` collection pipeline. The committed configuration keeps
+Metanorma collection pipeline. The committed configuration keeps
 the source repositories as URL and branch refs; local checkouts are supplied
 at build time as source root overrides (the pipeline refuses to read a
 missing source rather than guessing a local path):
@@ -81,15 +82,15 @@ missing source rather than guessing a local path):
 [source,sh]
 ----
 bundle install
-bundle exec metanorma-document collection validate \
+bundle exec metanorma collection validate \
   --config rendering.yml \
   --source-root pdfa-documents=/path/to/mn-samples-pdfa \
   --source-root spec-pdf-core=/path/to/spec-pdf-core
-bundle exec metanorma-document collection plan \
+bundle exec metanorma collection plan \
   --config rendering.yml \
   --source-root pdfa-documents=/path/to/mn-samples-pdfa \
   --source-root spec-pdf-core=/path/to/spec-pdf-core
-bundle exec metanorma-document collection build \
+bundle exec metanorma collection build \
   --config rendering.yml \
   --source-root pdfa-documents=/path/to/mn-samples-pdfa \
   --source-root spec-pdf-core=/path/to/spec-pdf-core \
@@ -108,8 +109,8 @@ pipeline then builds both site outputs from the same `SiteModel`:
 
 Compilation needs the document flavor and plugin gems declared in `Gemfile`
 (`metanorma`, `metanorma-ribose`, `metanorma-taste`,
-`metanorma-plugin-lutaml`) and `metanorma-document` 0.5.42 or later for the
-collection pipeline. The `pdf` output declared in `rendering.yml` uses the
+`metanorma-plugin-lutaml`), `metanorma-cli` for the `metanorma collection`
+command, and the `metanorma` collection pipeline itself. The `pdf` output declared in `rendering.yml` uses the
 single-publication layout and the `pdfa-pdf` profile; the collection pipeline
 serializes the two site outputs and the declared PDF output from the same
 `SiteModel`.
