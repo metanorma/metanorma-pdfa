@@ -83,7 +83,7 @@ jobs:
       - name: Build PDFA collection sites
         if: steps.guard.outputs.ready == 'true'
         run: |
-          bundle exec metanorma-document collection build \
+          bundle exec metanorma collection build \
             --config rendering.yml \
             --source-root pdfa-documents=.site-deps/mn-samples-pdfa \
             --source-root spec-pdf-core=.site-deps/spec-pdf-core \

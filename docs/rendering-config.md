@@ -3,7 +3,7 @@
 `rendering.yml` is the static, data-only rendering configuration for the PDF
 Association documentation collection and site. It follows the
 `Metanorma::Document::Collection::RenderingConfiguration` model shape from
-`metanorma-document`: named sources, collection/edition/query selection,
+the `metanorma` gem: named sources, collection/edition/query selection,
 named graph views, output layouts, profiles, outputs and site settings.
 
 There is no custom build script in this repository and no navigation or
@@ -124,18 +124,18 @@ serializers.
 navigation lists, document-order lists and executable configuration are not
 present.
 
-## How metanorma-document consumes the configuration
+## How the collection pipeline consumes the configuration
 
-The `metanorma-document` collection pipeline runs the configuration end to
+The Metanorma collection pipeline runs the configuration end to
 end from one command:
 
 ```sh
-bundle exec metanorma-document collection validate \
+bundle exec metanorma collection validate \
   --config rendering.yml \
   --source-root pdfa-documents=/path/to/mn-samples-pdfa \
   --source-root spec-pdf-core=/path/to/spec-pdf-core
 
-bundle exec metanorma-document collection build \
+bundle exec metanorma collection build \
   --config rendering.yml \
   --source-root pdfa-documents=/path/to/mn-samples-pdfa \
   --source-root spec-pdf-core=/path/to/spec-pdf-core \
