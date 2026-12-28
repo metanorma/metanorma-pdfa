@@ -22,11 +22,13 @@ Its specifications co-published with ISO include the ISO 32000 series (PDF), ISO
 
 == Implementation details
 
-The `pdfa` document class of Metanorma is implemented as a standalone,
-data-only Metanorma flavor package in the `metanorma-pdfa` gem, built on the
-`ribose` base flavor. Its taste configuration and assets live in the gem's
-`data/pdfa` directory and are registered with `metanorma-taste` when the gem
-loads.
+The `pdfa` document class of Metanorma is implemented as a Metanorma flavor
+in the `metanorma-pdfa` gem, converting through the `ribose` base flavor's
+pipeline. Its configuration and assets live in the gem's `data/pdfa`
+directory: `Metanorma::Pdfa::Processor` applies the configuration's
+attribute overrides and doctypes to the input header and declares the PDFA
+fonts, and the `pdfa` flavor-table entry registers the document model and
+processor when the gem loads.
 
 
 == Documentation site configuration

@@ -2,12 +2,12 @@
 
 require "spec_helper"
 
-RSpec.describe "PDFA taste overrides" do
-  let(:taste) { Metanorma::TasteRegister.get(:pdfa) }
+RSpec.describe "PDFA flavor overrides" do
+  let(:data) { Metanorma::Pdfa::Configuration.data }
   let(:options) { {} }
 
   it "maps the PDFA doctypes and stages to the ribose base flavor" do
-    result = taste.process_input_adoc_overrides(
+    result = data.process_input_adoc_overrides(
       [":doctype: application-note"], options
     )
     expect(result).to include(":doctype: report")
@@ -16,7 +16,7 @@ RSpec.describe "PDFA taste overrides" do
     expect(result).to include(":docstage: published")
     expect(result).to include(":docstage-published: true")
 
-    result = taste.process_input_adoc_overrides(
+    result = data.process_input_adoc_overrides(
       [":doctype: application-note", ":docstage: release-candidate"], options
     )
     expect(result).to include(":docstage: draft")
@@ -29,7 +29,7 @@ RSpec.describe "PDFA taste overrides" do
   it "warns and falls back to the default stage on an unrecognised stage" do
     result = nil
     expect do
-      result = taste.process_input_adoc_overrides(
+      result = data.process_input_adoc_overrides(
         [":doctype: application-note", ":docstage: working-draft"], options
       )
     end.to output(/working-draft is not a recognised status for taste pdfa/)

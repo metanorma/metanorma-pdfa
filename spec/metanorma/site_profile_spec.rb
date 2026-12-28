@@ -487,19 +487,15 @@ RSpec.describe Metanorma::Taste::SiteProfile do
   end
 
   describe "profile loading" do
-    it "loads the typed profile through the taste register" do
-      loaded = Metanorma::TasteRegister.site_profile(:pdfa)
+    it "loads the typed profile from the flavor data package" do
+      loaded = Metanorma::Pdfa::Configuration.site_profile
       expect(loaded).to be_a(described_class)
     end
 
-    it "loads the PDFA profile content through the register" do
-      loaded = Metanorma::TasteRegister.site_profile(:pdfa)
+    it "loads the PDFA profile content from the flavor data package" do
+      loaded = Metanorma::Pdfa::Configuration.site_profile
       expect([loaded.id, loaded.brand.name, loaded.source_dir])
         .to eq(["pdfa", "PDF Association", data_dir])
-    end
-
-    it "returns nil for a taste without a site profile" do
-      expect(Metanorma::TasteRegister.site_profile(:icc)).to be_nil
     end
   end
 end
