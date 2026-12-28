@@ -13,9 +13,9 @@ Gem::Specification.new do |spec|
   spec.summary       = "Metanorma flavor for PDF Association documents"
   spec.description   = <<~DESCRIPTION
     metanorma-pdfa provides the PDF Association document class for
-    Metanorma: a data-only taste configuration on the Ribose base flavor,
-    with the PDFA stylesheet, theme and site profiles, templates, i18n and
-    brand assets.
+    Metanorma: a Metanorma flavor converting through the Ribose base
+    flavor, with the PDFA stylesheet, theme and site profiles, templates,
+    i18n and brand assets.
   DESCRIPTION
 
   spec.homepage      = "https://github.com/metanorma/metanorma-pdfa"

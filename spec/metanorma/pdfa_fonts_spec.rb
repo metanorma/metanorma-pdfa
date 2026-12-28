@@ -5,7 +5,7 @@ require "metanorma/html"
 
 # metanorma-pdfa#139: the PDFA theme must request the fonts it actually
 # uses (Source Sans 3 / Source Code Pro) at the full weights provisioned
-# by the taste config, not JetBrains Mono or a partial weight set.
+# by the flavor config, not JetBrains Mono or a partial weight set.
 RSpec.describe "PDFA theme fonts" do
   let(:theme) { Metanorma::Html::Theme.load("pdfa") }
 
