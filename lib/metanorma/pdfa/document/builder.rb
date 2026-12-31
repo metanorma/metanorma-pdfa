@@ -93,55 +93,6 @@ module Metanorma
           cell.vertical_alignment ||= vertical if vertical
         end
 
-        # An AsciiDoc cell's content is a paragraph (blocks when it holds
-        # any); the other cells carry their inline content directly, as the
-        # legacy front end renders them.
-        def table_cell_content(td, cell, path, header: false)
-          style = cell.style.to_s
-          children = Array(cell.children)
-          unless CELL_BLOCK_STYLES.include?(style)
-            return inline_content(td, cell, path)
-          end
-          if !header && (blocks = parsed_cell_blocks(cell))
-            blocks.each_with_index do |child, index|
-              block(td, child, "#{path}/blocks/#{index}")
-            end
-            return
-          end
-          if header || children.any? { |child| !inline_child?(child) }
-            return super
-          end
-
-          append(td, "p",
-                 paragraph(cell, "#{path}/p", authored: false,
-                                 children: children))
-        end
-
-        # The source front end carries a multi-block AsciiDoc cell as one
-        # text run (with its blank lines and block markup); the run is
-        # parsed into the cell's blocks, as the legacy parser builds them.
-        def parsed_cell_blocks(cell)
-          children = Array(cell.children)
-          return nil unless children.size == 1 &&
-            children.first.is_a?(CORE::TextContent)
-
-          text = children.first.text.to_s
-          return nil unless block_structured_cell_text?(text)
-
-          core = ::Metanorma::Document::Builder::Source.parse(
-            text, format: :asciidoc
-          )
-          blocks = Array(core.children).reject do |child|
-            child.is_a?(CORE::HeaderElement) || comment?(child)
-          end
-          blocks.empty? ? nil : blocks
-        end
-
-        def block_structured_cell_text?(text)
-          text.include?("\n\n") ||
-            text.match?(/(?:\A|\n)(?:\[[^\]\n]+\]|\.\s+\S|\*+\s+\S|NOTE:)/)
-        end
-
         # The document's `:xrefstyle:` attribute adds the cross-reference
         # style attribute to the source cross-references.
         # With `:index-terms: true` every term is entered in the index
@@ -153,9 +104,8 @@ module Metanorma
         end
 
         def term_designation(name, index:)
-          element = T::TermNameElement.new
-          append(element, "#text", smart_text(name))
-          append(element, "index", designation_index(name)) if index
+          element = term_name_element(name)
+          append(element, "index", designation_index(term_name_plain(name))) if index
           T::Designation.new(
             expression: T::TermExpression.new(name: [element]),
           )
@@ -170,7 +120,7 @@ module Metanorma
           name = section_title(node)
           term = T::Term.new(
             id: "_#{Metanorma::Utils.random_uuid}",
-            anchor: term_anchor(node, name),
+            anchor: term_anchor(node, term_name_plain(name)),
           )
           append(term, "preferred", preferred_designation(name))
           add_term_designation_paragraphs(term, logical)
@@ -180,6 +130,7 @@ module Metanorma
           end
           add_term_examples(term, logical, path)
           add_term_notes(term, logical, path)
+          add_term_sources(term, logical, path)
           term
         end
 
