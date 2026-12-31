@@ -291,16 +291,16 @@ module Metanorma
 
           source = image_source(node)
           media_type = image_type(source)
-          alt = node.alt.to_s
-          if alt.length >= 2 && alt.start_with?('"') && alt.end_with?('"')
-            alt = alt[1..-2]
-          end
+          inline = SvgImages.inline_content(
+            source, @node&.attr("docdir") || Dir.pwd,
+          )
           append(parent, "image",
                  C::IdElements::Image.new(
                    id: "_#{Metanorma::Utils.random_uuid}",
                    source: image_uri(source, media_type),
-                   type: media_type, filename: source, alt: alt,
+                   type: media_type, filename: source, alt: image_alt(node),
                    width: node.width || "auto", height: node.height || "auto",
+                   inline_svg: inline,
                  ))
         end
 
