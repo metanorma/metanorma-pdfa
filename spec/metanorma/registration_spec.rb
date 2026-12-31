@@ -83,9 +83,8 @@ RSpec.describe Metanorma::Pdfa do
       expect(File.file?(configuration.publisher_logo_path)).to be(true)
     end
 
-    it "keeps the Asciidoctor backend on the ribose pipeline" do
-      expect(Metanorma::Core::FlavorLoader.asciidoctor_backend(:pdfa))
-        .to eq(:ribose)
+    it "keeps the converter backend on the ribose pipeline" do
+      expect(processor.converter_backend).to eq(:ribose)
     end
   end
 
