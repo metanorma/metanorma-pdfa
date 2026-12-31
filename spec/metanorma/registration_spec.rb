@@ -84,7 +84,8 @@ RSpec.describe Metanorma::Pdfa do
     end
 
     it "keeps the converter backend on the ribose pipeline" do
-      expect(processor.converter_backend).to eq(:ribose)
+      expect(Metanorma::Core::FlavorLoader.converter_backend(:pdfa))
+        .to eq(:ribose)
     end
   end
 
