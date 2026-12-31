@@ -13,7 +13,7 @@ module Metanorma
       def initialize # rubocop:disable Lint/MissingSuper
         @short = :pdfa
         @input_format = :asciidoc
-        @asciidoctor_backend = :ribose
+        @converter_backend = :ribose
       end
 
       def version
